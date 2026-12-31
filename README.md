@@ -123,47 +123,7 @@ As horas de trabalho são registradas separadamente das despesas financeiras.
 
 ---
 
-## 5. Organização do Projeto
-
-A aplicação utiliza uma organização em camadas.
-
-```text
-src/
-└── main/
-    ├── java/
-    │   └── com/
-    │       └── mysticriverhoney/
-    │           ├── config/
-    │           ├── controller/
-    │           ├── dto/
-    │           ├── entity/
-    │           ├── repository/
-    │           └── service/
-    │
-    └── resources/
-        ├── static/
-        └── templates/
-```
-
-### Responsabilidade dos Pacotes
-
-**Controller:** recebe as requisições e direciona as páginas.
-
-**Service:** implementa as regras de negócio.
-
-**Repository:** realiza operações de acesso ao banco de dados.
-
-**Entity:** representa as entidades utilizadas na persistência.
-
-**DTO:** auxilia na transferência de informações entre componentes.
-
-**Config:** reúne configurações da aplicação.
-
-Os arquivos HTML ficam em `templates`, enquanto CSS e imagens ficam em `static`.
-
----
-
-## 6. Banco de Dados
+## 5. Banco de Dados
 
 O sistema utiliza **MySQL** para armazenar as informações.
 
@@ -178,7 +138,6 @@ A aplicação utiliza propriedades do Spring Boot para definir:
 - Senha do MySQL.
 - Configurações do Hibernate.
 
-As credenciais reais devem permanecer fora do repositório público.
 
 ### Preservação dos Dados
 
@@ -187,7 +146,7 @@ O sistema foi desenvolvido para manter os registros associados às respectivas t
 
 ---
 
-##  7. Execução Local
+##  6. Execução Local
 
 ## Pré-requisitos
 
@@ -196,50 +155,9 @@ O sistema foi desenvolvido para manter os registros associados às respectivas t
 - Maven ou Maven Wrapper.
 - Banco de dados configurado.
 
-## Configuração
-
-Crie um arquivo local:
-
-`src/main/resources/application.properties`
-
-Exemplo de configuração:
-
-```properties
-spring.application.name=mystic-river-honey
-
-spring.datasource.url=jdbc:mysql://localhost:3306/SEU_BANCO
-spring.datasource.username=SEU_USUARIO
-spring.datasource.password=SUA_SENHA
-
-spring.jpa.hibernate.ddl-auto=none
-
-server.port=8081
-
-spring.jpa.hibernate.naming.physical-strategy=org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
-
-mystic.security.username=${MYSTIC_USERNAME}
-mystic.security.password=${MYSTIC_PASSWORD}
-```
-
-Configure as variáveis de ambiente `MYSTIC_USERNAME` e `MYSTIC_PASSWORD` antes de iniciar a aplicação.
-
-> **Atenção:** `ddl-auto=none` não cria as tabelas automaticamente. É necessário utilizar um banco com a estrutura compatível com as entidades do projeto.
-
-### Inicialização
-
-Na pasta principal do projeto, execute:
-
-```bash
-./mvnw spring-boot:run
-```
-
-Após a inicialização, acesse:
-
-`http://localhost:8081`
-
 ---
 
-##  8. As principais telas do sistema incluem:
+##  7. As principais telas do sistema incluem:
 
 - Dashboard.
 - Customers.
@@ -251,15 +169,9 @@ Após a inicialização, acesse:
 - Inventory.
 - Reports.
 
-Capturas de tela poderão ser incluídas na pasta:
-
-`docs/screenshots/`
-
-As imagens destinadas à publicação devem preservar a privacidade dos clientes e demais informações pessoais.
-
 ---
 
-##  9. Aplicação Prática e Impacto Extensionista
+##  8. Aplicação Prática e Impacto Extensionista
 
 O Mystic River Honey foi desenvolvido considerando as necessidades de organização de uma atividade real de apicultura e comercialização de mel.
 
@@ -278,7 +190,7 @@ A experiência permitiu relacionar os conhecimentos acadêmicos com situações 
 
 ---
 
-##  10. Aprendizados
+##  9. Aprendizados
 
 O desenvolvimento do Mystic River Honey proporcionou experiência prática com:
 
