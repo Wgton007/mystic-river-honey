@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Products - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+
+        Carrega cores, botoes e tabelas
+        compartilhados do sistema.
+    -->
+
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * PRODUCTS LIST
+         * =====================================================
+         *
+         * Products controla os saldos de:
+         *
+         * - Light Honey
+         * - Dark Honey
+         *
+         * Jarras e tampas pertencem a Inventory.
+         *
+         * Ajustes manuais sao realizados
+         * em uma pagina independente.
+         */
+
+        /*
+         * =====================================================
+         * MAIN CONTAINER
+         * =====================================================
+         */
+
+        .products-container {
+            max-width: 1150px;
+        }
+
+        /*
+         * =====================================================
+         * MAIN CARD
+         * =====================================================
+         */
+
+        .products-card {
+            background: var(--white);
+            padding: 30px;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        /*
+         * =====================================================
+         * PAGE TITLE
+         * =====================================================
+         */
+
+        .products-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        .description {
+            color: var(--muted-text);
+            margin-bottom: 25px;
+        }
+
+        /*
+         * =====================================================
+         * MAIN ACTIONS
+         * =====================================================
+         */
+
+        .products-actions {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        /*
+         * =====================================================
+         * PRODUCTS TABLE
+         * =====================================================
+         */
+
+        .products-table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .products-table {
+            min-width: 750px;
+        }
+
+        /*
+         * =====================================================
+         * AVAILABLE QUANTITY
+         * =====================================================
+         */
+
+        .quantity-column {
+            white-space: nowrap;
+            font-weight: 600;
+            color: var(--honey-brown);
+        }
+
+        /*
+         * =====================================================
+         * NOTES
+         * =====================================================
+         */
+
+        .notes-column {
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 700px) {
+
+            .products-card {
+                padding: 18px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="products-container">
+
+    <div class="products-card">
+
+        <!--
+            =================================================
+            SYSTEM TITLE
+            =================================================
+        -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!--
+            =================================================
+            PAGE TITLE
+            =================================================
+        -->
+
+        <h1 class="products-title">
+            Product List
+        </h1>
+
+        <p class="description">
+            Available honey quantities.
+        </p>
+
+        <!--
+            =================================================
+            MAIN ACTIONS
+            =================================================
+        -->
+
+        <div class="products-actions">
+
+            <!--
+                =============================================
+                BACK TO HOME
+                =============================================
+            -->
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <!--
+                =============================================
+                ADJUST HONEY STOCK
+                =============================================
+
+                Abre a pagina de ajustes manuais.
+
+                A movimentacao do estoque
+                continua sendo responsabilidade
+                do HoneyStockAdjustmentService.
+            -->
+
+            <a class="button"
+               th:href="@{/products/honey-adjustment}">
+                Adjust Honey Stock
+            </a>
+
+        </div>
+
+        <!--
+            =================================================
+            PRODUCTS TABLE
+            =================================================
+        -->
+
+        <div class="table-container products-table-container">
+
+            <table class="products-table"
+                   aria-label="Products list">
+
+                <thead>
+
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Unit</th>
+                        <th>Available Quantity</th>
+                        <th>Notes</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <!--
+                        =====================================
+                        PRODUCT LOOP
+                        =====================================
+
+                        Os saldos sao fornecidos
+                        pelo ProductController.
+                    -->
+
+                    <tr th:each="product : ${products}">
+
+                        <!-- NAME -->
+
+                        <td th:text="${product.name}">
+                        </td>
+
+                        <!-- CATEGORY -->
+
+                        <td th:text="${product.category}">
+                        </td>
+
+                        <!-- UNIT -->
+
+                        <td th:text="${product.unit}">
+                        </td>
+
+                        <!-- AVAILABLE QUANTITY -->
+
+                        <td class="quantity-column"
+                            th:text="${product.availableQuantity != null
+                                ? product.availableQuantity.stripTrailingZeros().toPlainString()
+                                : ''}">
+                        </td>
+
+                        <!-- NOTES -->
+
+                        <td class="notes-column"
+                            th:text="${product.notes}">
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!--
+            =================================================
+            EMPTY MESSAGE
+            =================================================
+        -->
+
+        <p class="empty-message"
+           th:if="${#lists.isEmpty(products)}">
+            No products registered.
+        </p>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+    -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * INVENTORY LIST
+         * =====================================================
+         *
+         * Estilos exclusivos desta pagina.
+         *
+         * Botoes, cores e tabelas utilizam
+         * o style.css global.
+         */
+
+        .inventory-container {
+            max-width: 1150px;
+        }
+
+        /*
+         * Cartao principal.
+         */
+        .inventory-card {
+            background: var(--white);
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        /*
+         * Titulo.
+         */
+        .inventory-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        .description {
+            color: var(--muted-text);
+            margin-bottom: 25px;
+        }
+
+        /*
+         * Aviso sobre Inventory e Products.
+         */
+        .info {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+            padding: 12px;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        /*
+         * Botoes principais.
+         */
+        .inventory-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        /*
+         * Tabela.
+         */
+        .inventory-table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .inventory-table {
+            min-width: 850px;
+        }
+
+        /*
+         * Links de edicao.
+         */
+        .edit-link {
+            color: var(--honey-brown);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .edit-link:hover {
+            color: #b5891b;
+            text-decoration: underline;
+        }
+
+        /*
+         * Layout para celulares.
+         */
+        @media (max-width: 700px) {
+
+            .inventory-card {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="inventory-container">
+
+    <div class="inventory-card">
+
+        <!-- SYSTEM TITLE -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- PAGE TITLE -->
+
+        <h1 class="inventory-title">
+            Inventory
+        </h1>
+
+        <p class="description">
+            Packaging and material inventory.
+        </p>
+
+        <!--
+            =================================================
+            INFORMATION
+            =================================================
+        -->
+
+        <div class="info">
+            Available honey quantities are managed in Products.
+        </div>
+
+        <!--
+            =================================================
+            SUCCESS MESSAGE
+            =================================================
+        -->
+
+        <div class="success"
+             th:if="${successMessage}"
+             th:text="${successMessage}">
+        </div>
+
+        <!--
+            =================================================
+            ERROR MESSAGE
+            =================================================
+        -->
+
+        <div class="error"
+             th:if="${errorMessage}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!--
+            =================================================
+            ACTION BUTTONS
+            =================================================
+        -->
+
+        <div class="inventory-actions">
+
+            <!-- BACK TO HOME -->
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <!-- NEW ITEM -->
+
+            <a class="button"
+               th:href="@{/inventory/new}">
+                New Item
+            </a>
+
+            <!-- PRINT INVENTORY -->
+
+            <a class="button"
+               th:href="@{/inventory/print}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Print Inventory
+            </a>
+
+        </div>
+
+        <!--
+            =================================================
+            INVENTORY TABLE
+            =================================================
+        -->
+
+        <div class="table-container inventory-table-container">
+
+            <table class="inventory-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!--
+                        Cada linha representa um material.
+
+                        Registros antigos de Honey
+                        permanecem preservados no banco,
+                        mas nao aparecem nesta tabela.
+                    -->
+
+                    <tr th:each="item : ${inventoryItems}"
+                        th:if="${item.category != 'Honey'
+                                and item.name != 'Light Honey'
+                                and item.name != 'Dark Honey'}">
+
+                        <!-- ID -->
+
+                        <td th:text="${item.id}">
+                            0
+                        </td>
+
+                        <!-- ITEM NAME -->
+
+                        <td>
+                            <a class="edit-link"
+                               th:href="@{/inventory/edit/{id}(id=${item.id})}"
+                               th:text="${item.name}">
+                                Item
+                            </a>
+                        </td>
+
+                        <!-- CATEGORY -->
+
+                        <td th:text="${item.category}">
+                            Category
+                        </td>
+
+                        <!-- QUANTITY -->
+
+                        <td th:text="${item.quantity != null
+                                ? item.quantity.stripTrailingZeros().toPlainString()
+                                : ''}">
+                        </td>
+
+                        <!-- UNIT -->
+
+                        <td th:text="${item.unit}">
+                            each
+                        </td>
+
+                        <!-- NOTES -->
+
+                        <td th:text="${item.notes}">
+                        </td>
+
+                        <!-- ACTIONS -->
+
+                        <td>
+                            <a class="edit-link"
+                               th:href="@{/inventory/edit/{id}(id=${item.id})}">
+                                Edit
+                            </a>
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!--
+            =================================================
+            EMPTY MESSAGE
+            =================================================
+        -->
+
+        <p class="empty-message"
+           th:if="${#lists.isEmpty(inventoryItems)}">
+            No inventory items registered.
+        </p>
+
+    </div>
+
+</main>
+
+</body>
+</html>

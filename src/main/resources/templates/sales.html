@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sales - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+
+        Mantem a identidade visual do sistema.
+    -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * SALES LIST
+         * =====================================================
+         *
+         * 2026:
+         * Vendas operacionais com estoque.
+         *
+         * 2024 e 2025:
+         * Vendas manuais sem movimentar estoque atual.
+         *
+         * 2023 e anteriores:
+         * Somente consulta historica.
+         *
+         * Esta pagina apenas apresenta os dados.
+         * As regras definitivas ficam no servidor.
+         */
+
+        /*
+         * =====================================================
+         * MAIN CONTAINER
+         * =====================================================
+         */
+
+        .sales-container {
+            max-width: 1400px;
+        }
+
+        /*
+         * Cartao principal.
+         */
+        .sales-card {
+            background: var(--white);
+
+            padding: 30px;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        /*
+         * =====================================================
+         * PAGE HEADER
+         * =====================================================
+         */
+
+        .sales-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: var(--muted-text);
+            margin-bottom: 20px;
+        }
+
+        /*
+         * =====================================================
+         * SEASON INFORMATION
+         * =====================================================
+         */
+
+        .season-box {
+            background: var(--honey-cream);
+
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .season-box h2 {
+            margin: 0 0 10px;
+        }
+
+        .season-box p {
+            margin: 0;
+            color: var(--muted-text);
+        }
+
+        /*
+         * =====================================================
+         * SALES SUMMARY
+         * =====================================================
+         */
+
+        .sales-summary {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 14px 20px;
+            margin: 15px 0;
+
+            box-shadow: var(--shadow);
+        }
+
+        .sales-count {
+            color: var(--honey-brown);
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /*
+         * =====================================================
+         * ACTION BUTTONS
+         * =====================================================
+         */
+
+        .sales-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+
+            gap: 10px;
+            margin: 20px 0 25px;
+        }
+
+        /*
+         * =====================================================
+         * SALES TABLE
+         * =====================================================
+         */
+
+        .sales-table-container {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .sales-table {
+            width: 100%;
+            min-width: 1250px;
+            border-collapse: collapse;
+        }
+
+        .sales-table th,
+        .sales-table td {
+            padding: 12px 14px;
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        .date-column {
+            min-width: 115px;
+            white-space: nowrap;
+        }
+
+        .customer-column {
+            min-width: 165px;
+            overflow-wrap: break-word;
+        }
+
+        .product-column {
+            min-width: 120px;
+        }
+
+        .jar-column {
+            min-width: 170px;
+        }
+
+        .numeric-column {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .notes-column {
+            min-width: 220px;
+            max-width: 320px;
+
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * SALE LINK
+         * =====================================================
+         */
+
+        .sale-link {
+            color: var(--honey-brown);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .sale-link:hover {
+            color: #b5891b;
+            text-decoration: underline;
+        }
+
+        /*
+         * =====================================================
+         * TOTAL SALE
+         * =====================================================
+         */
+
+        .total-column {
+            color: var(--honey-brown);
+            font-weight: bold;
+        }
+
+        /*
+         * =====================================================
+         * MULTIPLE ITEMS
+         * =====================================================
+         */
+
+        .sale-first-row {
+            border-top: 2px solid var(--border);
+        }
+
+        /*
+         * =====================================================
+         * EMPTY MESSAGE
+         * =====================================================
+         */
+
+        .sales-empty {
+            margin-top: 20px;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 700px) {
+
+            .sales-card {
+                padding: 18px;
+            }
+
+            .season-box {
+                padding: 15px;
+            }
+
+            .sales-summary {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .sales-table th,
+            .sales-table td {
+                padding: 9px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="sales-container">
+
+    <div class="sales-card">
+
+        <!-- SYSTEM TITLE -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- PAGE TITLE -->
+
+        <h1 class="sales-title">
+            Sales List
+        </h1>
+
+        <p class="description">
+            Honey sales and customer transactions.
+        </p>
+
+        <!--
+            =================================================
+            SELECTED SEASON
+            =================================================
+
+            Exibe a temporada selecionada.
+        -->
+
+        <div class="season-box">
+
+            <h2>
+                Season:
+                <span th:text="${selectedSeason.year}">
+                    2026
+                </span>
+            </h2>
+
+            <!-- TEMPORADA ATIVA -->
+
+            <p th:if="${selectedSeason.id == activeSeason.id}">
+                Current Active Season
+            </p>
+
+            <!--
+                TEMPORADAS 2024 E 2025
+
+                Permitem novos cadastros manuais,
+                sem movimentar o estoque atual.
+            -->
+
+            <p th:if="${selectedSeason.year >= 2024
+                       and selectedSeason.year <= 2025}">
+
+                Previous Season - Manual Records Editable
+
+            </p>
+
+            <!--
+                TEMPORADAS 2023 E ANTERIORES
+            -->
+
+            <p th:if="${selectedSeason.year < 2024}">
+                Historical Season - Read Only
+            </p>
+
+        </div>
+
+        <!--
+            =================================================
+            SALES COUNT
+            =================================================
+
+            Conta vendas registradas,
+            nao itens individuais.
+        -->
+
+        <div class="sales-summary">
+
+            <span>
+                Total Sales
+            </span>
+
+            <strong class="sales-count"
+                    th:text="${#lists.size(sales)}">
+                0
+            </strong>
+
+        </div>
+
+        <!--
+            =================================================
+            MAIN ACTIONS
+            =================================================
+        -->
+
+        <div class="sales-actions">
+
+            <!-- BACK TO HOME -->
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <!--
+                NEW SALE
+
+                O Controller envia canCreateSale.
+
+                2024 - Permitido
+                2025 - Permitido
+                2026 - Permitido
+
+                A validacao definitiva
+                permanece no servidor.
+            -->
+
+            <a class="button"
+               th:if="${canCreateSale}"
+               th:href="@{/sales/new}">
+                + New Sale
+            </a>
+
+            <!--
+                PRINT SALES
+
+                Preserva a rota original do PDF.
+            -->
+
+            <a class="button"
+               th:href="@{/sales/export-pdf}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Print Sales
+            </a>
+
+        </div>
+
+        <!--
+            =================================================
+            SALES TABLE
+            =================================================
+
+            O Controller fornece:
+
+            - sales
+            - saleItems
+            - customerNames
+            - productNames
+            - jarNames
+
+            Uma venda pode possuir varios itens.
+        -->
+
+        <div class="table-container sales-table-container">
+
+            <table class="sales-table"
+                   aria-label="Sales list">
+
+                <thead>
+
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Jar Type</th>
+                        <th>Quantity</th>
+                        <th>Unit Price</th>
+                        <th>Credit</th>
+                        <th>Total</th>
+                        <th>Notes</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <!--
+                        =====================================
+                        SALES LOOP
+                        =====================================
+                    -->
+
+                    <th:block th:each="sale : ${sales}">
+
+                        <!-- ITENS DA VENDA -->
+
+                        <th:block th:with="items=${saleItems[sale.id]}">
+
+                            <!--
+                                =================================
+                                SALE ITEMS
+                                =================================
+
+                                Cada item ocupa uma linha.
+
+                                Informacoes gerais aparecem
+                                somente na primeira linha.
+                            -->
+
+                            <tr th:each="item, itemStatus : ${items}"
+                                th:classappend="${itemStatus.first}
+                                    ? 'sale-first-row'
+                                    : ''">
+
+                                <!-- DATE -->
+
+                                <td class="date-column">
+
+                                    <a class="sale-link"
+                                       th:if="${itemStatus.first}"
+                                       th:href="@{/sales/{id}(id=${sale.id})}"
+                                       th:text="${sale.date != null
+                                           ? #temporals.format(
+                                               sale.date, 'MM/dd/yyyy'
+                                             )
+                                           : ''}">
+                                    </a>
+
+                                </td>
+
+                                <!-- CUSTOMER -->
+
+                                <td class="customer-column"
+                                    th:text="${itemStatus.first
+                                        ? (customerNames[sale.customerId]
+                                           ?: 'Unknown Customer')
+                                        : ''}">
+                                </td>
+
+                                <!-- PRODUCT -->
+
+                                <td class="product-column"
+                                    th:text="${productNames[item.productId]
+                                        ?: 'Unknown Product'}">
+                                </td>
+
+                                <!-- JAR TYPE -->
+
+                                <td class="jar-column"
+                                    th:text="${jarNames[item.jarTypeId]
+                                        ?: 'Unknown Jar'}">
+                                </td>
+
+                                <!-- QUANTITY -->
+
+                                <td class="numeric-column"
+                                    th:text="${item.quantity}">
+                                </td>
+
+                                <!-- UNIT PRICE -->
+
+                                <td class="numeric-column"
+                                    th:text="${item.unitPrice != null
+                                        ? '$' + #numbers.formatDecimal(
+                                            item.unitPrice, 1, 2
+                                          )
+                                        : ''}">
+                                </td>
+
+                                <!-- CREDIT -->
+
+                                <td class="numeric-column"
+                                    th:text="${itemStatus.first
+                                        ? '$' + #numbers.formatDecimal(
+                                            (sale.jarsCredit ?: 0)
+                                            + (sale.specialCredit ?: 0),
+                                            1, 2
+                                          )
+                                        : ''}">
+                                </td>
+
+                                <!-- TOTAL -->
+
+                                <td class="numeric-column total-column"
+                                    th:text="${itemStatus.first
+                                        and sale.totalSale != null
+                                        ? '$' + #numbers.formatDecimal(
+                                            sale.totalSale, 1, 2
+                                          )
+                                        : ''}">
+                                </td>
+
+                                <!-- NOTES -->
+
+                                <td class="notes-column"
+                                    th:text="${itemStatus.first
+                                        ? (sale.notes ?: '')
+                                        : ''}">
+                                </td>
+
+                            </tr>
+
+                            <!--
+                                =================================
+                                SALE WITHOUT ITEMS
+                                =================================
+                            -->
+
+                            <tr th:if="${#lists.isEmpty(items)}"
+                                class="sale-first-row">
+
+                                <!-- DATE -->
+
+                                <td class="date-column">
+
+                                    <a class="sale-link"
+                                       th:href="@{/sales/{id}(id=${sale.id})}"
+                                       th:text="${sale.date != null
+                                           ? #temporals.format(
+                                               sale.date, 'MM/dd/yyyy'
+                                             )
+                                           : ''}">
+                                    </a>
+
+                                </td>
+
+                                <!-- CUSTOMER -->
+
+                                <td class="customer-column"
+                                    th:text="${customerNames[sale.customerId]
+                                        ?: 'Unknown Customer'}">
+                                </td>
+
+                                <!-- EMPTY ITEMS -->
+
+                                <td colspan="4">
+                                    No items registered
+                                </td>
+
+                                <!-- CREDIT -->
+
+                                <td class="numeric-column"
+                                    th:text="${'$' + #numbers.formatDecimal(
+                                        (sale.jarsCredit ?: 0)
+                                        + (sale.specialCredit ?: 0),
+                                        1, 2
+                                    )}">
+                                </td>
+
+                                <!-- TOTAL -->
+
+                                <td class="numeric-column total-column"
+                                    th:text="${sale.totalSale != null
+                                        ? '$' + #numbers.formatDecimal(
+                                            sale.totalSale, 1, 2
+                                          )
+                                        : ''}">
+                                </td>
+
+                                <!-- NOTES -->
+
+                                <td class="notes-column"
+                                    th:text="${sale.notes ?: ''}">
+                                </td>
+
+                            </tr>
+
+                        </th:block>
+
+                    </th:block>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!--
+            =================================================
+            EMPTY MESSAGE
+            =================================================
+        -->
+
+        <p class="empty-message sales-empty"
+           th:if="${#lists.isEmpty(sales)}">
+
+            No sales registered.
+
+        </p>
+
+    </div>
+
+</main>
+
+</body>
+</html>

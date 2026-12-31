@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Historical Report - Mystic River Honey</title>
+
+    <!-- Identidade visual global -->
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * HISTORICAL REPORT
+         * =====================================================
+         *
+         * Versao publica do relatorio historico.
+         *
+         * Nao apresenta dados pessoais de clientes.
+         * Nao apresenta valores financeiros privados.
+         */
+
+        .historical-container {
+            max-width: 1100px;
+        }
+
+        .historical-card {
+            background: var(--white);
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .historical-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            color: var(--honey-brown);
+        }
+
+        .season-box {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .information-box {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin: 25px 0;
+        }
+
+        .information-box h2 {
+            margin-top: 0;
+            font-family: Georgia, serif;
+            color: var(--honey-brown);
+        }
+
+        .information-box p {
+            line-height: 1.8;
+            color: var(--muted-text);
+        }
+
+        .historical-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 700px) {
+
+            .historical-card {
+                padding: 18px;
+            }
+
+            .information-box {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="historical-container">
+
+    <div class="historical-card">
+
+        <!-- NOME DO SISTEMA -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- TITULO -->
+
+        <h1 class="historical-title">
+            Historical Season Report
+        </h1>
+
+        <!-- TEMPORADA -->
+
+        <div class="season-box">
+
+            <h2>
+                Season:
+
+                <span th:text="${reportSeason.year}">
+                    2015
+                </span>
+            </h2>
+
+            <p>
+                Status:
+
+                <strong th:text="${reportSeason.status}">
+                    Closed
+                </strong>
+            </p>
+
+        </div>
+
+        <!-- INFORMACOES HISTORICAS -->
+
+        <section class="information-box">
+
+            <h2>
+                Historical Records
+            </h2>
+
+            <p>
+                This season contains historical business
+                information recovered from original records.
+            </p>
+
+            <p>
+                Detailed customer transactions and private
+                financial information are not included
+                in this public demonstration.
+            </p>
+
+            <p>
+                Historical records are maintained separately
+                to preserve privacy and data integrity.
+            </p>
+
+        </section>
+
+        <!-- INFORMACOES SOBRE PRIVACIDADE -->
+
+        <section class="information-box">
+
+            <h2>
+                Data Privacy
+            </h2>
+
+            <p>
+                This public version demonstrates the
+                historical reporting structure of the
+                Mystic River Honey Management System.
+            </p>
+
+            <p>
+                Customer names, individual transactions
+                and confidential business records
+                are intentionally excluded.
+            </p>
+
+        </section>
+
+        <!-- NAVEGACAO -->
+
+        <div class="historical-actions">
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <a class="button"
+               th:href="@{/seasons}">
+                Back to Seasons
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

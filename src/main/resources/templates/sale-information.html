@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sale Information - Mystic River Honey</title>
+
+    <!-- CSS GLOBAL -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <!-- CSRF utilizado na exclusao via JavaScript -->
+    <meta name="_csrf"
+          th:if="${_csrf != null}"
+          th:content="${_csrf.token}">
+
+    <meta name="_csrf_header"
+          th:if="${_csrf != null}"
+          th:content="${_csrf.headerName}">
+
+    <style>
+
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * SALE INFORMATION
+         * =====================================================
+         *
+         * 2026:
+         * - Visualizar
+         * - Editar
+         * - Excluir
+         *
+         * 2025:
+         * - Visualizar
+         * - Corrigir registros existentes
+         * - Nao excluir
+         *
+         * Temporadas anteriores:
+         * - Somente consulta
+         */
+
+        /*
+         * =====================================================
+         * MAIN CONTAINER
+         * =====================================================
+         */
+
+        .sale-container {
+            max-width: 1050px;
+        }
+
+        /*
+         * =====================================================
+         * MAIN CARD
+         * =====================================================
+         */
+
+        .sale-card {
+            background: var(--white);
+
+            padding: 30px;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        /*
+         * =====================================================
+         * PAGE TITLE
+         * =====================================================
+         */
+
+        .sale-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        /*
+         * =====================================================
+         * HISTORICAL NOTICE
+         * =====================================================
+         *
+         * Aparece somente quando o Controller
+         * identifica uma correcao historica.
+         */
+
+        .historical-notice {
+            background: var(--honey-cream);
+
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 15px;
+            margin: 20px 0;
+
+            line-height: 1.7;
+        }
+
+        /*
+         * =====================================================
+         * SALE DETAILS
+         * =====================================================
+         */
+
+        .sale-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .detail-box {
+            background: #fffaf0;
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            padding: 15px;
+        }
+
+        .detail-label {
+            display: block;
+
+            color: var(--muted-text);
+            font-size: 13px;
+
+            margin-bottom: 8px;
+        }
+
+        .detail-value {
+            font-weight: bold;
+            color: var(--honey-brown);
+
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * ITEMS TABLE
+         * =====================================================
+         */
+
+        .sale-table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .sale-table {
+            min-width: 750px;
+        }
+
+        .numeric {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /*
+         * =====================================================
+         * FINANCIAL SUMMARY
+         * =====================================================
+         */
+
+        .sale-total {
+            background: var(--honey-cream);
+
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .sale-total p {
+            margin: 10px 0;
+        }
+
+        .sale-total h2 {
+            margin-bottom: 0;
+        }
+
+        /*
+         * =====================================================
+         * NOTES
+         * =====================================================
+         */
+
+        .sale-notes {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * ACTIONS
+         * =====================================================
+         */
+
+        .sale-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /*
+         * =====================================================
+         * DELETE LINK
+         * =====================================================
+         *
+         * Delete e uma acao discreta.
+         *
+         * Sua permissao e controlada
+         * pelo atributo canDelete.
+         */
+
+        .delete-link {
+            background: none;
+            border: none;
+            padding: 0;
+
+            color: var(--honey-brown);
+
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .delete-link:hover {
+            color: #b5891b;
+            text-decoration: underline;
+        }
+
+        .delete-link:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 700px) {
+
+            .sale-card {
+                padding: 18px;
+            }
+
+            .sale-details {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="sale-container">
+
+    <div class="sale-card">
+
+        <!-- SYSTEM TITLE -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- PAGE TITLE -->
+
+        <h1 class="sale-title">
+            Sale Information
+        </h1>
+
+        <!--
+            =================================================
+            HISTORICAL CORRECTION NOTICE
+            =================================================
+
+            Exibido para vendas de 2025 encerrada
+            que permitem correcao historica.
+        -->
+
+        <div class="historical-notice"
+             th:if="${historicalCorrection}">
+
+            <strong>
+                Historical Sale - Season 2025
+            </strong>
+
+            <br>
+
+            This sale can be corrected without changing
+            the current honey or packaging inventory.
+
+            <br>
+
+            Historical sales cannot be deleted.
+
+        </div>
+
+        <!--
+            =================================================
+            SALE DETAILS
+            =================================================
+        -->
+
+        <div class="sale-details">
+
+            <!-- SALE ID -->
+
+            <div class="detail-box">
+
+                <span class="detail-label">
+                    Sale ID
+                </span>
+
+                <span class="detail-value"
+                      th:text="${sale.id}">
+                </span>
+
+            </div>
+
+            <!-- DATE -->
+
+            <div class="detail-box">
+
+                <span class="detail-label">
+                    Date
+                </span>
+
+                <span class="detail-value"
+                      th:text="${sale.date != null
+                          ? #temporals.format(
+                              sale.date, 'MM/dd/yyyy'
+                            )
+                          : ''}">
+                </span>
+
+            </div>
+
+            <!-- CUSTOMER -->
+
+            <div class="detail-box">
+
+                <span class="detail-label">
+                    Customer
+                </span>
+
+                <span class="detail-value"
+                      th:text="${#strings.trim(
+                          (customer.first_name ?: '') +
+                          ' ' +
+                          (customer.last_name ?: '')
+                      )}">
+                </span>
+
+            </div>
+
+        </div>
+
+        <!--
+            =================================================
+            ITEMS IN SALE
+            =================================================
+        -->
+
+        <h2>
+            Items in Sale
+        </h2>
+
+        <div class="table-container sale-table-container">
+
+            <table class="sale-table"
+                   aria-label="Sale items">
+
+                <thead>
+
+                    <tr>
+                        <th>Product</th>
+                        <th>Jar Type</th>
+                        <th class="numeric">Quantity</th>
+                        <th class="numeric">Unit Price</th>
+                        <th class="numeric">Item Total</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${items}">
+
+                        <!-- PRODUCT -->
+
+                        <td>
+
+                            <span th:each="product : ${products}"
+                                  th:if="${product.id == item.productId}"
+                                  th:text="${product.name}">
+                            </span>
+
+                        </td>
+
+                        <!-- JAR TYPE -->
+
+                        <td>
+
+                            <span th:each="jar : ${jarTypes}"
+                                  th:if="${jar.id == item.jarTypeId}"
+                                  th:text="${jar.name}">
+                            </span>
+
+                        </td>
+
+                        <!-- QUANTITY -->
+
+                        <td class="numeric"
+                            th:text="${item.quantity}">
+                        </td>
+
+                        <!-- UNIT PRICE -->
+
+                        <td class="numeric"
+                            th:text="${item.unitPrice != null
+                                ? '$' + #numbers.formatDecimal(
+                                    item.unitPrice, 1, 2
+                                  )
+                                : ''}">
+                        </td>
+
+                        <!-- ITEM TOTAL -->
+
+                        <td class="numeric"
+                            th:text="${item.itemTotal != null
+                                ? '$' + #numbers.formatDecimal(
+                                    item.itemTotal, 1, 2
+                                  )
+                                : ''}">
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!--
+            =================================================
+            FINANCIAL SUMMARY
+            =================================================
+        -->
+
+        <div class="sale-total">
+
+            <!-- RETURNED JARS -->
+
+            <p>
+
+                <strong>
+                    Returned Jars:
+                </strong>
+
+                <span th:text="${sale.returnedJars ?: 0}">
+                </span>
+
+            </p>
+
+            <!-- JARS CREDIT -->
+
+            <p>
+
+                <strong>
+                    Jars Credit:
+                </strong>
+
+                <span th:text="${sale.jarsCredit != null
+                    ? '$' + #numbers.formatDecimal(
+                        sale.jarsCredit, 1, 2
+                      )
+                    : '$0.00'}">
+                </span>
+
+            </p>
+
+            <!-- SPECIAL DISCOUNT -->
+
+            <p>
+
+                <strong>
+                    Special Discount:
+                </strong>
+
+                <span th:text="${sale.specialCredit != null
+                    ? '$' + #numbers.formatDecimal(
+                        sale.specialCredit, 1, 2
+                      )
+                    : '$0.00'}">
+                </span>
+
+            </p>
+
+            <!-- TOTAL SALE -->
+
+            <h2>
+
+                Total Sale:
+
+                <span th:text="${sale.totalSale != null
+                    ? '$' + #numbers.formatDecimal(
+                        sale.totalSale, 1, 2
+                      )
+                    : ''}">
+                </span>
+
+            </h2>
+
+        </div>
+
+        <!--
+            =================================================
+            NOTES
+            =================================================
+        -->
+
+        <h2>
+            Notes
+        </h2>
+
+        <p class="sale-notes"
+           th:text="${sale.notes ?: ''}">
+        </p>
+
+        <!--
+            =================================================
+            ACTION BUTTONS
+            =================================================
+        -->
+
+        <div class="sale-actions">
+
+            <!-- BACK TO SALES -->
+
+            <a class="button"
+               th:href="@{/sales}">
+                Back to Sales
+            </a>
+
+            <!--
+                =============================================
+                EDIT SALE
+                =============================================
+
+                Disponivel quando canEdit = true.
+
+                2026 ativa:
+                Edicao operacional.
+
+                2025 encerrada:
+                Correcao historica.
+            -->
+
+            <a class="button"
+               th:if="${canEdit}"
+               th:href="@{/sales/{id}/edit(id=${sale.id})}">
+                Edit
+            </a>
+
+            <!--
+                =============================================
+                GENERATE RECEIPT
+                =============================================
+
+                Continua disponivel para consulta.
+            -->
+
+            <a class="button"
+               th:href="@{/sales/{id}/receipt(id=${sale.id})}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Generate Receipt
+            </a>
+
+            <!--
+                =============================================
+                DELETE SALE
+                =============================================
+
+                SOMENTE quando canDelete = true.
+
+                2025 nao apresenta Delete.
+            -->
+
+            <button type="button"
+                    id="deleteSale"
+                    class="delete-link"
+                    th:if="${canDelete}">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!--
+    =====================================================
+    DELETE JAVASCRIPT
+    =====================================================
+
+    A exclusao exige confirmacao.
+
+    A permissao definitiva continua
+    sendo validada no SalesService.
+-->
+
+<script th:inline="javascript">
+
+(function () {
+
+    /*
+     * =====================================================
+     * SALE ID
+     * =====================================================
+     */
+
+    const saleId =
+        /*[[${sale.id}]]*/ 0;
+
+    /*
+     * =====================================================
+     * DELETE BUTTON
+     * =====================================================
+     */
+
+    const deleteButton =
+        document.getElementById("deleteSale");
+
+    /*
+     * Se Delete nao esta disponivel,
+     * nao precisamos executar nenhuma
+     * logica de exclusao.
+     */
+
+    if (!deleteButton) {
+        return;
+    }
+
+    /*
+     * =====================================================
+     * CSRF
+     * =====================================================
+     */
+
+    const csrfTokenElement =
+        document.querySelector(
+            'meta[name="_csrf"]'
+        );
+
+    const csrfHeaderElement =
+        document.querySelector(
+            'meta[name="_csrf_header"]'
+        );
+
+    /*
+     * Confere se o token esta disponivel.
+     */
+
+    if (!csrfTokenElement || !csrfHeaderElement) {
+
+        deleteButton.disabled = true;
+        return;
+    }
+
+    const csrfToken =
+        csrfTokenElement.content;
+
+    const csrfHeader =
+        csrfHeaderElement.content;
+
+    /*
+     * =====================================================
+     * DELETE EVENT
+     * =====================================================
+     */
+
+    deleteButton.addEventListener(
+        "click",
+        async function () {
+
+            /*
+             * Confirmacao obrigatoria.
+             */
+
+            const confirmed = confirm(
+                "Are you sure you want to delete this sale? " +
+                "Honey and packaging stock changes will be reversed."
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            /*
+             * Evita cliques repetidos.
+             */
+
+            deleteButton.disabled = true;
+
+            try {
+
+                /*
+                 * POST com CSRF.
+                 */
+
+                const response = await fetch(
+                    "/sales/" + saleId + "/delete",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            [csrfHeader]: csrfToken
+                        }
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                /*
+                 * Verifica o resultado.
+                 */
+
+                if (!response.ok || !result.success) {
+
+                    alert(
+                        result.message ||
+                        "Unable to delete sale."
+                    );
+
+                    deleteButton.disabled = false;
+                    return;
+                }
+
+                /*
+                 * Exclusao confirmada.
+                 */
+
+                window.location.href =
+                    "/sales";
+
+            } catch (error) {
+
+                console.error(error);
+
+                alert(
+                    "Unable to confirm deletion. " +
+                    "Please check Sales List before retrying."
+                );
+
+                /*
+                 * Mantemos o botao bloqueado
+                 * para evitar uma segunda exclusao
+                 * antes de confirmar o resultado.
+                 */
+            }
+        }
+    );
+
+})();
+</script>
+
+</body>
+</html>

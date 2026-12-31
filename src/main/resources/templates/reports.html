@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Reports - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+
+        Carrega a identidade visual compartilhada.
+    -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * REPORTS PAGE
+         * =====================================================
+         *
+         * Estilos exclusivos desta pagina.
+         *
+         * Os calculos sao realizados no servidor.
+         * O HTML apenas apresenta os resultados.
+         */
+
+        .reports-container {
+            max-width: 1250px;
+        }
+
+        /*
+         * =====================================================
+         * MAIN CARD
+         * =====================================================
+         */
+
+        .reports-card {
+            background: var(--white);
+            padding: 30px;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        .reports-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            margin-bottom: 25px;
+        }
+
+        /*
+         * =====================================================
+         * SEASON INFORMATION
+         * =====================================================
+         */
+
+        .season-box {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+
+            padding: 20px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+        }
+
+        .season-box h2 {
+            margin-top: 0;
+        }
+
+        /*
+         * =====================================================
+         * REPORT SECTIONS
+         * =====================================================
+         */
+
+        .summary-box {
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            padding: 24px;
+            margin-bottom: 25px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .summary-box h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+
+            font-family: Georgia, serif;
+            color: var(--honey-brown);
+        }
+
+        /*
+         * =====================================================
+         * TABLES
+         * =====================================================
+         */
+
+        .report-table-container {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 12px;
+            vertical-align: top;
+        }
+
+        /*
+         * Coluna de valores.
+         */
+        .report-table td:last-child {
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * Valores destacados.
+         */
+        .profit {
+            font-weight: bold;
+            color: var(--success-text);
+        }
+
+        /*
+         * =====================================================
+         * HISTORICAL TABLES
+         * =====================================================
+         *
+         * Tabelas largas utilizam rolagem horizontal.
+         */
+
+        .historical-table {
+            min-width: 1050px;
+        }
+
+        .historical-table td {
+            font-size: 13px;
+            overflow-wrap: break-word;
+        }
+
+        /*
+         * =====================================================
+         * INFORMATION
+         * =====================================================
+         */
+
+        .notice {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+
+            padding: 12px;
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+        }
+
+        .small-text {
+            font-size: 13px;
+            color: var(--muted-text);
+            line-height: 1.6;
+        }
+
+        /*
+         * =====================================================
+         * BUTTONS
+         * =====================================================
+         *
+         * O visual dos botoes vem do style.css.
+         */
+
+        .report-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 20px 0 25px;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 700px) {
+
+            .reports-card {
+                padding: 18px;
+            }
+
+            .summary-box {
+                padding: 16px;
+            }
+
+            .season-box {
+                padding: 15px;
+            }
+
+            .report-table th,
+            .report-table td {
+                padding: 9px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="reports-container">
+
+    <div class="reports-card">
+
+        <!-- ==========================================
+             SYSTEM TITLE
+             ========================================== -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- ==========================================
+             PAGE TITLE
+             ========================================== -->
+
+        <h1 class="reports-title">
+            Reports
+        </h1>
+
+        <!-- ==========================================
+             SEASON INFORMATION
+             ========================================== -->
+
+        <div class="season-box">
+
+            <h2>
+                Season Report:
+                <span th:text="${reportSeason.year}">
+                    2026
+                </span>
+            </h2>
+
+            <p>
+                Status:
+                <strong th:text="${reportSeason.status}">
+                    Active
+                </strong>
+            </p>
+
+        </div>
+
+        <!-- ==========================================
+             MAIN NAVIGATION
+             ========================================== -->
+
+        <div class="report-actions">
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <a class="button"
+               th:href="@{/seasons}">
+                Back to Seasons
+            </a>
+
+            <a class="button"
+               th:href="@{/reports/season/{id}/pdf(id=${reportSeason.id})}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Generate PDF
+            </a>
+
+        </div>
+
+        <!--
+            =================================================
+            FINANCIAL SUMMARY
+            =================================================
+
+            Valores desconhecidos permanecem em branco.
+
+            Os calculos sao realizados pelo ReportsService.
+        -->
+
+        <section class="summary-box">
+
+            <h3>Financial Summary</h3>
+
+            <div class="table-container report-table-container">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <!-- TOTAL REVENUE -->
+
+                        <tr>
+                            <td>Total Revenue</td>
+
+                            <td th:text="${totalRevenue != null
+                                ? '$' + #numbers.formatDecimal(totalRevenue, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL EXPENSES -->
+
+                        <tr>
+                            <td>Total Expenses</td>
+
+                            <td th:text="${totalExpenses != null
+                                ? '$' + #numbers.formatDecimal(totalExpenses, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- NET PROFIT -->
+
+                        <tr>
+                            <td>
+                                <strong>Net Profit</strong>
+                            </td>
+
+                            <td class="profit"
+                                th:text="${netProfit != null
+                                ? '$' + #numbers.formatDecimal(netProfit, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- PROFIT MARGIN -->
+
+                        <tr>
+                            <td>Profit Margin</td>
+
+                            <td th:text="${profitMargin != null
+                                ? #numbers.formatDecimal(profitMargin, 1, 2) + '%'
+                                : ''}">
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="small-text">
+                Blank financial values indicate unavailable information.
+                Recorded values may not represent a complete historical season.
+            </p>
+
+        </section>
+
+        <!--
+            =================================================
+            PRODUCTION SUMMARY
+            =================================================
+
+            Consulta Production sem modificar estoque.
+        -->
+
+        <section class="summary-box">
+
+            <h3>Production Summary</h3>
+
+            <div class="table-container report-table-container">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Quantity (lb)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <!-- LIGHT HONEY PRODUCED -->
+
+                        <tr>
+                            <td>Light Honey Produced</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.lightProduced != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.lightProduced, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- DARK HONEY PRODUCED -->
+
+                        <tr>
+                            <td>Dark Honey Produced</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.darkProduced != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.darkProduced, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL PRODUCED -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Honey Produced</strong>
+                            </td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.totalProduced != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.totalProduced, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- LIGHT HONEY PURCHASED -->
+
+                        <tr>
+                            <td>Light Honey Purchased</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.lightPurchased != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.lightPurchased, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- DARK HONEY PURCHASED -->
+
+                        <tr>
+                            <td>Dark Honey Purchased</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.darkPurchased != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.darkPurchased, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- HISTORICAL PURCHASED -->
+
+                        <tr>
+                            <td>Historical Purchased Honey</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.historicalPurchased != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.historicalPurchased, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- UNCLASSIFIED PURCHASED -->
+
+                        <tr>
+                            <td>Unclassified Purchased Honey</td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.unclassifiedPurchased != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.unclassifiedPurchased, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL PURCHASED -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Honey Purchased</strong>
+                            </td>
+
+                            <td th:text="${productionSummary != null
+                                and productionSummary.totalPurchased != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.totalPurchased, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL RECEIVED -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Honey Received</strong>
+                            </td>
+
+                            <td class="profit"
+                                th:text="${productionSummary != null
+                                and productionSummary.totalReceived != null
+                                ? #numbers.formatDecimal(
+                                    productionSummary.totalReceived, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="small-text">
+                Total Honey Received includes honey produced and purchased
+                during this season. Available stock is managed in Products.
+                Some historical classifications may be provisional.
+            </p>
+
+        </section>
+
+        <!--
+            =================================================
+            SALES SUMMARY
+            =================================================
+
+            Nao apresenta zeros presumidos quando
+            nao existem vendas cadastradas.
+        -->
+
+        <section class="summary-box">
+
+            <h3>Sales Summary</h3>
+
+            <div class="table-container report-table-container">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <!-- TOTAL SALES -->
+
+                        <tr>
+                            <td>Total Sales</td>
+
+                            <td th:text="${salesSummary.hasSales
+                                ? salesSummary.totalSales : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL JARS -->
+
+                        <tr>
+                            <td>Total Jars Sold</td>
+
+                            <td th:text="${salesSummary.hasSales
+                                ? salesSummary.totalJarsSold : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- LIGHT HONEY SOLD -->
+
+                        <tr>
+                            <td>Light Honey Sold</td>
+
+                            <td th:text="${salesSummary.hasSales
+                                ? #numbers.formatDecimal(
+                                    salesSummary.lightHoneySold, 1, 2) + ' lb'
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- DARK HONEY SOLD -->
+
+                        <tr>
+                            <td>Dark Honey Sold</td>
+
+                            <td th:text="${salesSummary.hasSales
+                                ? #numbers.formatDecimal(
+                                    salesSummary.darkHoneySold, 1, 2) + ' lb'
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- TOTAL HONEY SOLD -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Honey Sold</strong>
+                            </td>
+
+                            <td th:text="${salesSummary.hasSales
+                                ? #numbers.formatDecimal(
+                                    salesSummary.totalHoneySold, 1, 2) + ' lb'
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- SALES REVENUE -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Sales Revenue</strong>
+                            </td>
+
+                            <td class="profit"
+                                th:text="${salesSummary.totalRevenue != null
+                                ? '$' + #numbers.formatDecimal(
+                                    salesSummary.totalRevenue, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!--
+            =================================================
+            EXPENSES BY CATEGORY
+            =================================================
+        -->
+
+        <section class="summary-box">
+
+            <h3>Expenses by Category</h3>
+
+            <!-- Nenhuma despesa documentada -->
+
+            <p th:if="${#maps.isEmpty(expensesByCategory)}">
+                No documented expenses available for this season.
+            </p>
+
+            <!-- Tabela de despesas -->
+
+            <div class="table-container report-table-container"
+                 th:unless="${#maps.isEmpty(expensesByCategory)}">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="entry : ${expensesByCategory}">
+
+                            <td th:text="${entry.key}">
+                            </td>
+
+                            <td th:text="${'$' + #numbers.formatDecimal(
+                                entry.value, 1, 2)}">
+                            </td>
+
+                        </tr>
+
+                        <!-- TOTAL EXPENSES -->
+
+                        <tr>
+                            <td>
+                                <strong>Total Expenses</strong>
+                            </td>
+
+                            <td class="profit"
+                                th:text="${totalExpenses != null
+                                ? '$' + #numbers.formatDecimal(totalExpenses, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!--
+            =================================================
+            LABOR SUMMARY
+            =================================================
+
+            Labor representa horas trabalhadas.
+            Nao representa despesa financeira.
+        -->
+
+        <section class="summary-box">
+
+            <h3>Labor Summary</h3>
+
+            <div class="table-container report-table-container">
+
+                <table class="report-table">
+
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <!-- TOTAL HOURS -->
+
+                        <tr>
+                            <td>Total Labor Hours</td>
+
+                            <td th:text="${totalLaborHours != null
+                                and totalLaborHours > 0
+                                ? #numbers.formatDecimal(totalLaborHours, 1, 2)
+                                  + ' hours'
+                                : ''}">
+                            </td>
+                        </tr>
+
+                        <!-- PROFIT PER HOUR -->
+
+                        <tr>
+                            <td>Profit per Hour</td>
+
+                            <td th:text="${profitPerHour != null
+                                ? '$' + #numbers.formatDecimal(profitPerHour, 1, 2)
+                                : ''}">
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!--
+            =================================================
+            HISTORICAL RECORDS
+            =================================================
+
+            Registros historicos:
+
+            - Nao alteram MySQL.
+            - Nao movimentam estoque.
+            - Nao sao somados novamente aos totais.
+        -->
+
+        <section class="summary-box">
+
+            <h3>Historical Records</h3>
+
+            <p class="small-text">
+                Historical information recovered from original records.
+                These entries do not modify sales, expenses or inventory.
+            </p>
+
+            <!-- HISTORICAL ACTIONS -->
+
+            <div class="report-actions">
+
+                <a class="button"
+                   th:href="@{/reports/historical(period='2025/2026')}">
+                    View Historical Period 2025/2026
+                </a>
+
+                <a class="button"
+                   th:href="@{/reports}">
+                    Clear Historical View
+                </a>
+
+            </div>
+
+            <!--
+                =============================================
+                CONFIRMED SEASON RECORDS
+                =============================================
+            -->
+
+            <div th:if="${historicalRecords != null
+                         and !historicalRecords.isEmpty()}">
+
+                <h3>Confirmed Season Records</h3>
+
+                <div class="table-container report-table-container">
+
+                    <table class="historical-table">
+
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Customer / Supplier</th>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Price ($)</th>
+                                <th>Total ($)</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="record : ${historicalRecords}">
+
+                                <td th:text="${record['record_type']}"></td>
+
+                                <td th:text="${record['date']}"></td>
+
+                                <td th:text="${record['customer_or_supplier']}"></td>
+
+                                <td th:text="${record['description']}"></td>
+
+                                <td th:text="${record['quantity']}"></td>
+
+                                <td th:text="${record['unit_price_usd']}"></td>
+
+                                <td th:text="${record['documented_total_usd']}"></td>
+
+                                <td th:text="${record['source_photo']}"></td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+            <!--
+                =============================================
+                HISTORICAL PERIOD RECORDS
+                =============================================
+
+                Registros sem temporada individual
+                confirmada permanecem separados.
+            -->
+
+            <div th:if="${historicalPeriodRecords != null}">
+
+                <h3>
+                    Historical Period:
+                    <span th:text="${historicalPeriod}">
+                        2025/2026
+                    </span>
+                </h3>
+
+                <div class="notice">
+                    These records belong to the original source period.
+                    Their individual season has not been confirmed.
+                    They are excluded from individual season totals.
+                </div>
+
+                <p th:if="${historicalPeriodRecords.isEmpty()}">
+                    No historical records found for this period.
+                </p>
+
+                <div class="table-container report-table-container"
+                     th:unless="${historicalPeriodRecords.isEmpty()}">
+
+                    <table class="historical-table">
+
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Customer / Supplier</th>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Unit Price ($)</th>
+                                <th>Total ($)</th>
+                                <th>Source</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr th:each="record : ${historicalPeriodRecords}">
+
+                                <td th:text="${record['record_type']}"></td>
+
+                                <td th:text="${record['date']}"></td>
+
+                                <td th:text="${record['customer_or_supplier']}"></td>
+
+                                <td th:text="${record['description']}"></td>
+
+                                <td th:text="${record['quantity']}"></td>
+
+                                <td th:text="${record['unit_price_usd']}"></td>
+
+                                <td th:text="${record['documented_total_usd']}"></td>
+
+                                <td th:text="${record['source_photo']}"></td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!--
+            =================================================
+            SEASON REPORT PDF
+            =================================================
+        -->
+
+        <section class="summary-box">
+
+            <h3>Season Report PDF</h3>
+
+            <p>
+                Generate a PDF report for this season.
+                You can print or save the document.
+            </p>
+
+            <p class="small-text">
+                Historical CSV records without a confirmed season
+                are not included in this PDF.
+            </p>
+
+            <a class="button"
+               th:href="@{/reports/season/{id}/pdf(id=${reportSeason.id})}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Generate PDF
+            </a>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>

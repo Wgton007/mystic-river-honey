@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>New Purchase - Mystic River Honey</title>
+
+    <!-- CSS GLOBAL -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * EXPENSES FORM
+         * =====================================================
+         *
+         * Mantem a identidade visual original.
+         *
+         * Nova ordem:
+         *
+         * Quantity
+         * Total Cost
+         * Unit Cost
+         */
+
+        .purchase-container {
+            max-width: 1050px;
+        }
+
+        .purchase-card {
+            background: var(--white);
+            padding: 28px;
+
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        .purchase-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .season-info {
+            color: var(--muted-text);
+            margin-bottom: 25px;
+        }
+
+        .form-box {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+        }
+
+        .form-title {
+            background: var(--honey-cream);
+            padding: 12px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--honey-brown);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .form-grid > div {
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /*
+         * Campos calculados automaticamente.
+         */
+        input[readonly] {
+            background: #f4f1ed;
+            color: #6f6258;
+        }
+
+        .notice {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+
+            padding: 12px;
+            margin-top: 20px;
+            line-height: 1.7;
+        }
+
+        .purchase-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .purchase-actions .button {
+            min-width: 110px;
+        }
+
+        .button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /*
+         * Acessibilidade pelo teclado.
+         */
+        :focus-visible {
+            outline: 3px solid #1864a3;
+            outline-offset: 2px;
+        }
+
+        @media (max-width: 700px) {
+
+            .purchase-card {
+                padding: 16px;
+            }
+
+            .form-box {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<main class="purchase-container">
+
+    <div class="purchase-card">
+
+        <!-- SYSTEM TITLE -->
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- PAGE TITLE -->
+        <h1 class="purchase-title">
+            New Purchase
+        </h1>
+
+        <!-- SELECTED SEASON -->
+        <p class="season-info">
+
+            Season:
+
+            <strong th:text="${activeSeason.year}">
+                2026
+            </strong>
+
+        </p>
+
+        <!--
+            =====================================================
+            PURCHASE FORM
+            =====================================================
+
+            O endpoint depende da categoria.
+
+            Honey Purchased:
+            /expenses/save-honey
+
+            Inventory Item / Bottling:
+            /expenses/save-inventory
+
+            Outras categorias:
+            /expenses/save-general
+        -->
+
+        <form id="purchaseForm"
+              th:action="@{/expenses/save-honey}"
+              method="post">
+
+            <!-- CSRF TOKEN -->
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-box">
+
+                <div class="form-title">
+                    Purchase / Expenses
+                </div>
+
+                <div class="form-grid">
+
+                    <!-- DATE -->
+                    <div class="form-group">
+
+                        <label for="date">
+                            Date
+                        </label>
+
+                        <input type="date"
+                               id="date"
+                               name="date"
+                               required>
+
+                    </div>
+
+                    <!-- CATEGORY -->
+                    <div class="form-group">
+
+                        <label for="category">
+                            Category
+                        </label>
+
+                        <select id="category"
+                                name="category"
+                                required>
+
+                            <option value="Honey Purchased">
+                                Honey Purchased
+                            </option>
+
+                            <option value="Bees">
+                                Bees
+                            </option>
+
+                            <option value="Hive Medicine">
+                                Hive Medicine
+                            </option>
+
+                            <option value="Tools / Equipment">
+                                Tools / Equipment
+                            </option>
+
+                            <option value="Supplies">
+                                Supplies
+                            </option>
+
+                            <option value="Bottling">
+                                Bottling
+                            </option>
+
+                            <option value="Inventory Item">
+                                Inventory Item
+                            </option>
+
+                            <option value="Other">
+                                Other
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- HONEY TYPE -->
+                    <div class="form-group"
+                         id="honeyField">
+
+                        <label for="productId">
+                            Honey Type
+                        </label>
+
+                        <select id="productId"
+                                name="productId">
+
+                            <option value="">
+                                Select Honey Type
+                            </option>
+
+                            <option value="1">
+                                Light Honey
+                            </option>
+
+                            <option value="2">
+                                Dark Honey
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- INVENTORY ITEM -->
+                    <div class="form-group hidden"
+                         id="inventoryField">
+
+                        <label for="inventoryItemId">
+                            Inventory Item
+                        </label>
+
+                        <select id="inventoryItemId"
+                                name="inventoryItemId">
+
+                            <option value="">
+                                Select Inventory Item
+                            </option>
+
+                            <!--
+                                Honey nao pertence ao Inventory.
+                            -->
+                            <option
+                                th:each="item : ${inventoryItems}"
+                                th:if="${item.name != 'Light Honey'
+                                        and item.name != 'Dark Honey'
+                                        and item.category != 'Honey'}"
+                                th:value="${item.id}"
+                                th:text="${item.name}"
+                                th:attr="data-unit=${item.unit}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+                    <div class="form-group hidden"
+                         id="descriptionField">
+
+                        <label for="description">
+                            Description
+                        </label>
+
+                        <input type="text"
+                               id="description"
+                               name="description"
+                               maxlength="255"
+                               placeholder="Describe the purchase">
+
+                    </div>
+
+                    <!-- QUANTITY -->
+                    <div class="form-group">
+
+                        <label for="quantity">
+                            Quantity
+                        </label>
+
+                        <input type="number"
+                               id="quantity"
+                               name="quantity"
+                               min="0.01"
+                               step="0.01"
+                               placeholder="0.00"
+                               required>
+
+                    </div>
+
+                    <!-- UNIT -->
+                    <div class="form-group hidden"
+                         id="unitField">
+
+                        <label for="unit">
+                            Unit
+                        </label>
+
+                        <input type="text"
+                               id="unit"
+                               name="unit"
+                               maxlength="20"
+                               placeholder="pcs, box, lb, etc.">
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        TOTAL COST
+                        =====================================
+
+                        Para Inventory:
+                        George informa o valor pago.
+
+                        Para outras categorias:
+                        O total e apenas calculado.
+                    -->
+                    <div class="form-group">
+
+                        <label for="totalCost">
+                            Total Cost ($)
+                        </label>
+
+                        <input type="number"
+                               id="totalCost"
+                               name="totalCost"
+                               min="0"
+                               step="0.01"
+                               placeholder="0.00">
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        UNIT COST
+                        =====================================
+
+                        Para Inventory:
+                        calculado automaticamente.
+
+                        Para outras categorias:
+                        informado pelo usuario.
+                    -->
+                    <div class="form-group">
+
+                        <label for="unitCost">
+                            Unit Cost ($)
+                        </label>
+
+                        <input type="number"
+                               id="unitCost"
+                               name="unitCost"
+                               min="0"
+                               step="0.01"
+                               placeholder="0.00"
+                               readonly
+                               tabindex="-1">
+
+                    </div>
+
+                    <!-- SUPPLIER -->
+                    <div class="form-group full-width">
+
+                        <label for="supplier">
+                            Supplier
+                        </label>
+
+                        <input type="text"
+                               id="supplier"
+                               name="supplier"
+                               list="supplierSuggestions"
+                               maxlength="100"
+                               autocomplete="off"
+                               placeholder="Enter or select supplier">
+
+                        <datalist id="supplierSuggestions">
+
+                            <option
+                                th:each="supplier : ${suppliers}"
+                                th:value="${supplier.name}">
+                            </option>
+
+                        </datalist>
+
+                    </div>
+
+                    <!-- NOTES -->
+                    <div class="form-group full-width">
+
+                        <label for="notes">
+                            Notes
+                        </label>
+
+                        <textarea id="notes"
+                                  name="notes"
+                                  placeholder="Add purchase observations"></textarea>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CATEGORY NOTICE -->
+            <div class="notice"
+                 id="categoryNotice"
+                 aria-live="polite">
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="purchase-actions">
+
+                <a class="button"
+                   th:href="@{/expenses}">
+                    Back
+                </a>
+
+                <button type="submit"
+                        class="button"
+                        id="saveButton">
+                    Save
+                </button>
+
+                <a class="button"
+                   th:href="@{/expenses}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</main>
+
+<script th:inline="javascript">
+
+(function () {
+
+    "use strict";
+
+    /*
+     * =====================================================
+     * ENDPOINTS
+     * =====================================================
+     */
+
+    const saveHoneyUrl =
+        /*[[@{/expenses/save-honey}]]*/ "/expenses/save-honey";
+
+    const saveGeneralUrl =
+        /*[[@{/expenses/save-general}]]*/ "/expenses/save-general";
+
+    const saveInventoryUrl =
+        /*[[@{/expenses/save-inventory}]]*/ "/expenses/save-inventory";
+
+    /*
+     * =====================================================
+     * ELEMENTOS
+     * =====================================================
+     */
+
+    const form =
+        document.getElementById("purchaseForm");
+
+    const categoryInput =
+        document.getElementById("category");
+
+    const productInput =
+        document.getElementById("productId");
+
+    const inventoryInput =
+        document.getElementById("inventoryItemId");
+
+    const descriptionInput =
+        document.getElementById("description");
+
+    const unitInput =
+        document.getElementById("unit");
+
+    const quantityInput =
+        document.getElementById("quantity");
+
+    const totalCostInput =
+        document.getElementById("totalCost");
+
+    const unitCostInput =
+        document.getElementById("unitCost");
+
+    const saveButton =
+        document.getElementById("saveButton");
+
+    const categoryNotice =
+        document.getElementById("categoryNotice");
+
+    /*
+     * =====================================================
+     * DATA ATUAL
+     * =====================================================
+     */
+
+    const today = new Date();
+
+    const localDate = new Date(
+        today.getTime() -
+        today.getTimezoneOffset() * 60000
+    );
+
+    document.getElementById("date").value =
+        localDate.toISOString().slice(0, 10);
+
+    /*
+     * =====================================================
+     * IDENTIFICAR CATEGORIA
+     * =====================================================
+     */
+
+    function isInventory() {
+
+        return categoryInput.value === "Inventory Item" ||
+               categoryInput.value === "Bottling";
+    }
+
+    function isHoney() {
+
+        return categoryInput.value === "Honey Purchased";
+    }
+
+    /*
+     * =====================================================
+     * UNIT DO INVENTORY
+     * =====================================================
+     */
+
+    function updateInventoryUnit() {
+
+        if (isInventory() && inventoryInput.value) {
+
+            const option =
+                inventoryInput.options[
+                    inventoryInput.selectedIndex
+                ];
+
+            unitInput.value =
+                option.getAttribute("data-unit") || "";
+
+            unitInput.readOnly = true;
+
+        } else {
+
+            unitInput.readOnly = false;
+        }
+    }
+
+    /*
+     * =====================================================
+     * CALCULAR CUSTOS
+     * =====================================================
+     *
+     * INVENTORY:
+     *
+     * Unit Cost = Total Cost / Quantity
+     *
+     * OUTRAS CATEGORIAS:
+     *
+     * Total Cost = Quantity * Unit Cost
+     */
+
+    function calculateCosts() {
+
+        const quantity =
+            Number(quantityInput.value);
+
+        if (isInventory()) {
+
+            const total =
+                Number(totalCostInput.value);
+
+            if (quantityInput.value === "" ||
+                totalCostInput.value === "" ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0 ||
+                !Number.isFinite(total) ||
+                total < 0) {
+
+                unitCostInput.value = "";
+                return;
+            }
+
+            unitCostInput.value =
+                (total / quantity).toFixed(2);
+
+        } else {
+
+            const unitCost =
+                Number(unitCostInput.value);
+
+            if (quantityInput.value === "" ||
+                unitCostInput.value === "" ||
+                !Number.isFinite(quantity) ||
+                quantity <= 0 ||
+                !Number.isFinite(unitCost) ||
+                unitCost < 0) {
+
+                totalCostInput.value = "";
+                return;
+            }
+
+            totalCostInput.value =
+                (quantity * unitCost).toFixed(2);
+        }
+    }
+
+    /*
+     * =====================================================
+     * ATUALIZAR CATEGORIA
+     * =====================================================
+     */
+
+    function updateCategoryFields() {
+
+        const honey = isHoney();
+        const inventory = isInventory();
+
+        /*
+         * Campos visiveis.
+         */
+        document.getElementById("honeyField")
+            .classList.toggle("hidden", !honey);
+
+        document.getElementById("inventoryField")
+            .classList.toggle("hidden", !inventory);
+
+        document.getElementById("descriptionField")
+            .classList.toggle("hidden", honey);
+
+        document.getElementById("unitField")
+            .classList.toggle("hidden", honey);
+
+        /*
+         * Campos obrigatorios.
+         */
+        productInput.required = honey;
+        inventoryInput.required = inventory;
+        descriptionInput.required = !honey;
+        unitInput.required = !honey;
+
+        /*
+         * Campos desativados.
+         */
+        productInput.disabled = !honey;
+        inventoryInput.disabled = !inventory;
+        descriptionInput.disabled = honey;
+        unitInput.disabled = honey;
+
+        /*
+         * Endpoint correto.
+         */
+        if (honey) {
+
+            form.action = saveHoneyUrl;
+
+        } else if (inventory) {
+
+            form.action = saveInventoryUrl;
+
+        } else {
+
+            form.action = saveGeneralUrl;
+        }
+
+        /*
+         * =============================================
+         * CAMPOS FINANCEIROS
+         * =============================================
+         */
+
+        if (inventory) {
+
+            /*
+             * George informa o Total Cost.
+             *
+             * Unit Cost e calculado.
+             */
+            totalCostInput.readOnly = false;
+            totalCostInput.disabled = false;
+            totalCostInput.required = true;
+            totalCostInput.tabIndex = 0;
+
+            unitCostInput.readOnly = true;
+            unitCostInput.required = false;
+            unitCostInput.tabIndex = -1;
+
+            categoryNotice.textContent =
+                "Enter Quantity and Total Cost. " +
+                "Unit Cost will be calculated automatically. " +
+                "Inventory changes only for the active season.";
+
+        } else {
+
+            /*
+             * Outras categorias continuam
+             * utilizando Unit Cost informado.
+             */
+            totalCostInput.readOnly = true;
+            totalCostInput.disabled = true;
+            totalCostInput.required = false;
+            totalCostInput.tabIndex = -1;
+
+            unitCostInput.readOnly = false;
+            unitCostInput.required = true;
+            unitCostInput.tabIndex = 0;
+
+            categoryNotice.textContent = honey
+                ? "Purchased honey changes Products only " +
+                  "for the active season."
+                : "This purchase is recorded as a " +
+                  "financial expense without stock movement.";
+        }
+
+        /*
+         * Limpa valores antigos quando
+         * a categoria muda.
+         */
+        totalCostInput.value = "";
+        unitCostInput.value = "";
+
+        updateInventoryUnit();
+    }
+
+    /*
+     * =====================================================
+     * EVENTOS
+     * =====================================================
+     */
+
+    categoryInput.addEventListener(
+        "change",
+        updateCategoryFields
+    );
+
+    inventoryInput.addEventListener(
+        "change",
+        updateInventoryUnit
+    );
+
+    quantityInput.addEventListener(
+        "input",
+        calculateCosts
+    );
+
+    totalCostInput.addEventListener(
+        "input",
+        calculateCosts
+    );
+
+    unitCostInput.addEventListener(
+        "input",
+        calculateCosts
+    );
+
+    /*
+     * =====================================================
+     * VALIDAR SALVAMENTO
+     * =====================================================
+     */
+
+    form.addEventListener("submit", function (event) {
+
+        if (isHoney() &&
+                !["1", "2"].includes(productInput.value)) {
+
+            event.preventDefault();
+
+            alert("Please select a valid Honey Type.");
+            return;
+        }
+
+        if (isInventory() &&
+                !inventoryInput.value) {
+
+            event.preventDefault();
+
+            alert("Please select an Inventory Item.");
+            return;
+        }
+
+        if (isInventory() &&
+                (totalCostInput.value === "" ||
+                 unitCostInput.value === "")) {
+
+            event.preventDefault();
+
+            alert("Please enter Quantity and Total Cost.");
+            return;
+        }
+
+        if (!form.checkValidity()) {
+            return;
+        }
+
+        /*
+         * Evita duplo clique no Save.
+         */
+        saveButton.disabled = true;
+    });
+
+    /*
+     * =====================================================
+     * INICIALIZACAO
+     * =====================================================
+     */
+
+    updateCategoryFields();
+
+})();
+</script>
+
+</body>
+</html>

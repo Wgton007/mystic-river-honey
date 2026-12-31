@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customers - Mystic River Honey</title>
+
+    <!-- CSS global do sistema -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * CUSTOMERS LIST
+         * =====================================================
+         *
+         * - Todas as informacoes principais.
+         * - First Name na primeira coluna.
+         * - Ordenacao realizada pelo CustomerService.
+         * - Primeira coluna fixa.
+         * - Rolagem horizontal.
+         */
+
+        /*
+         * =====================================================
+         * MAIN CONTAINER
+         * =====================================================
+         */
+
+        .customers-container {
+            max-width: 1450px;
+        }
+
+        /*
+         * =====================================================
+         * HEADER
+         * =====================================================
+         */
+
+        .customers-header {
+            background: var(--honey-cream);
+
+            border-left: 5px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .customers-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .customers-header p {
+            margin: 0;
+            color: var(--muted-text);
+        }
+
+        /*
+         * =====================================================
+         * MAIN ACTIONS
+         * =====================================================
+         */
+
+        .customers-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            flex-wrap: wrap;
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+        .main-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .customers-actions .secondary-link {
+            font-weight: normal;
+        }
+
+        /*
+         * =====================================================
+         * CUSTOMER COUNT
+         * =====================================================
+         */
+
+        .count {
+            font-size: 14px;
+            color: var(--muted-text);
+            margin-bottom: 15px;
+        }
+
+        /*
+         * =====================================================
+         * TABLE CONTAINER
+         * =====================================================
+         */
+
+        .customers-table-container {
+            width: 100%;
+            max-width: 100%;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            padding: 0;
+            position: relative;
+        }
+
+        /*
+         * Barra horizontal.
+         */
+
+        .customers-table-container::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        .customers-table-container::-webkit-scrollbar-track {
+            background: #f3eee6;
+            border-radius: 10px;
+        }
+
+        .customers-table-container::-webkit-scrollbar-thumb {
+            background: #c7a36b;
+            border-radius: 10px;
+        }
+
+        .customers-table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--honey-brown);
+        }
+
+        /*
+         * =====================================================
+         * CUSTOMERS TABLE
+         * =====================================================
+         */
+
+        .customers-table {
+            width: 100%;
+            min-width: 1650px;
+
+            border-collapse: separate;
+            border-spacing: 0;
+
+            table-layout: fixed;
+        }
+
+        .customers-table th,
+        .customers-table td {
+            padding: 12px;
+
+            font-size: 13px;
+            vertical-align: middle;
+
+            border-bottom: 1px solid var(--border);
+
+            text-align: left;
+        }
+
+        /*
+         * =====================================================
+         * COLUMN WIDTHS
+         * =====================================================
+         */
+
+        .col-first-name {
+            width: 180px;
+        }
+
+        .col-last-name {
+            width: 180px;
+        }
+
+        .col-phone {
+            width: 150px;
+        }
+
+        .col-email {
+            width: 250px;
+        }
+
+        .col-address {
+            width: 260px;
+        }
+
+        .col-city {
+            width: 140px;
+        }
+
+        .col-state {
+            width: 90px;
+        }
+
+        .col-zip {
+            width: 85px;
+        }
+
+        .col-notes {
+            width: 315px;
+        }
+
+        /*
+         * =====================================================
+         * FIRST NAME FIXED COLUMN
+         * =====================================================
+         *
+         * Mantem o primeiro nome visivel
+         * durante a rolagem horizontal.
+         */
+
+        @media screen {
+
+            .customers-table th:first-child,
+            .customers-table td:first-child {
+                position: sticky;
+                left: 0;
+
+                z-index: 2;
+
+                background: var(--white);
+
+                border-right: 2px solid var(--honey-gold);
+
+                box-shadow:
+                    5px 0 10px rgba(63, 48, 39, 0.05);
+            }
+
+            /*
+             * Cabecalho fixo.
+             */
+
+            .customers-table th:first-child {
+                z-index: 3;
+                background: #fff3d6;
+            }
+
+            /*
+             * Destaque ao passar o mouse.
+             */
+
+            .customers-table tbody tr:hover
+            td:first-child {
+                background: #fffaf0;
+            }
+        }
+
+        /*
+         * =====================================================
+         * CUSTOMER LINK
+         * =====================================================
+         */
+
+        .customer-link {
+            color: var(--honey-brown);
+
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .customer-link:hover {
+            color: #b5891b;
+            text-decoration: underline;
+        }
+
+        /*
+         * =====================================================
+         * TEXT FORMATTING
+         * =====================================================
+         */
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .wrap-text {
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 600px) {
+
+            .customers-header {
+                padding: 15px;
+            }
+
+            .customers-actions {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .main-actions {
+                width: 100%;
+            }
+
+            .customers-actions .secondary-link {
+                align-self: flex-end;
+            }
+
+            .customers-table th,
+            .customers-table td {
+                padding: 9px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<div class="container customers-container">
+
+    <!-- SYSTEM TITLE -->
+
+    <h2>
+        Mystic River Honey
+    </h2>
+
+    <!--
+        =====================================================
+        HEADER
+        =====================================================
+    -->
+
+    <div class="customers-header">
+
+        <h1 th:text="${showInactive}
+                ? 'Inactive Customers'
+                : 'Customers List'">
+            Customers List
+        </h1>
+
+        <p>
+            Select a customer to view their information.
+        </p>
+
+    </div>
+
+    <!--
+        =====================================================
+        SUCCESS MESSAGE
+        =====================================================
+    -->
+
+    <div class="message"
+         th:if="${successMessage != null}"
+         th:text="${successMessage}">
+    </div>
+
+    <!--
+        =====================================================
+        ACTIONS
+        =====================================================
+    -->
+
+    <div class="customers-actions">
+
+        <!-- MAIN BUTTONS -->
+
+        <div class="main-actions">
+
+            <!-- BACK TO HOME -->
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <!-- NEW CUSTOMER -->
+
+            <a class="button"
+               th:href="@{/customers/new}">
+                + New Customer
+            </a>
+
+            <!-- PRINT LIST -->
+
+            <a class="button"
+               th:if="${!showInactive}"
+               th:href="@{/customers/export/pdf}"
+               target="_blank"
+               rel="noopener noreferrer">
+                Print List
+            </a>
+
+        </div>
+
+        <!-- SHOW INACTIVE -->
+
+        <a class="secondary-link"
+           th:if="${!showInactive}"
+           th:href="@{/customers/inactive}">
+            Show Inactive
+        </a>
+
+        <!-- SHOW ACTIVE -->
+
+        <a class="secondary-link"
+           th:if="${showInactive}"
+           th:href="@{/customers}">
+            Show Active
+        </a>
+
+    </div>
+
+    <!--
+        =====================================================
+        CUSTOMER COUNT
+        =====================================================
+    -->
+
+    <p class="count">
+
+        Customers displayed:
+
+        <strong th:text="${#lists.size(customers)}">
+            0
+        </strong>
+
+    </p>
+
+    <!--
+        =====================================================
+        CUSTOMERS TABLE
+        =====================================================
+    -->
+
+    <div class="table-container customers-table-container">
+
+        <!-- EMPTY MESSAGE -->
+
+        <p class="empty-message"
+           th:if="${#lists.isEmpty(customers)}">
+            No customers found in this category.
+        </p>
+
+        <!-- CUSTOMERS TABLE -->
+
+        <table class="customers-table"
+               th:unless="${#lists.isEmpty(customers)}">
+
+            <!-- COLUMN WIDTHS -->
+
+            <colgroup>
+
+                <col class="col-first-name">
+                <col class="col-last-name">
+                <col class="col-phone">
+                <col class="col-email">
+                <col class="col-address">
+                <col class="col-city">
+                <col class="col-state">
+                <col class="col-zip">
+                <col class="col-notes">
+
+            </colgroup>
+
+            <thead>
+
+                <tr>
+
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>City</th>
+                    <th>State</th>
+                    <th>ZIP Code</th>
+                    <th>Notes</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <!-- CUSTOMER LOOP -->
+
+                <tr th:each="customer : ${customers}">
+
+                    <!-- FIRST NAME -->
+
+                    <td class="wrap-text">
+
+                        <a class="customer-link"
+                           th:href="@{/customers/{id}(id=${customer.id})}"
+                           th:text="${customer.first_name}">
+                            First Name
+                        </a>
+
+                    </td>
+
+                    <!-- LAST NAME -->
+
+                    <td class="wrap-text"
+                        th:text="${customer.last_name}">
+                    </td>
+
+                    <!-- PHONE -->
+
+                    <td class="nowrap"
+                        th:text="${customer.phone}">
+                    </td>
+
+                    <!-- EMAIL -->
+
+                    <td class="wrap-text"
+                        th:text="${customer.email}">
+                    </td>
+
+                    <!-- ADDRESS -->
+
+                    <td class="wrap-text"
+                        th:text="${customer.address}">
+                    </td>
+
+                    <!-- CITY -->
+
+                    <td class="wrap-text"
+                        th:text="${customer.city}">
+                    </td>
+
+                    <!-- STATE -->
+
+                    <td class="nowrap"
+                        th:text="${customer.state}">
+                    </td>
+
+                    <!-- ZIP CODE -->
+
+                    <td class="nowrap"
+                        th:text="${customer.zip_code}">
+                    </td>
+
+                    <!-- NOTES -->
+
+                    <td class="wrap-text"
+                        th:text="${customer.notes}">
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+</body>
+</html>

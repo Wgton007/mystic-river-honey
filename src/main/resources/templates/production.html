@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Production - Mystic River Honey</title>
+
+    <!-- CSS global do sistema -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * Estilos da pagina Production.
+         * As cores e os componentes principais
+         * continuam definidos no style.css.
+         */
+
+        .production-container {
+            max-width: 1150px;
+        }
+
+        .production-card {
+            background: var(--white);
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .production-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        .season-box {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: var(--radius);
+        }
+
+        .season-box h2 {
+            margin-top: 0;
+        }
+
+        .section-title {
+            margin-top: 30px;
+            font-size: 19px;
+        }
+
+        .production-table-container {
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .production-table {
+            width: 100%;
+            min-width: 700px;
+        }
+
+        .total-row {
+            background: var(--honey-cream);
+            font-weight: bold;
+        }
+
+        .info {
+            color: var(--muted-text);
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .production-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 25px 0;
+        }
+
+        .production-notes {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-top: 15px;
+            box-shadow: var(--shadow);
+        }
+
+        .production-note {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            margin: 0 0 15px;
+        }
+
+        .production-note:last-child {
+            margin-bottom: 0;
+        }
+
+        @media (max-width: 700px) {
+
+            .production-card {
+                padding: 18px;
+            }
+
+            .production-notes {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="production-container">
+
+    <div class="production-card">
+
+        <!-- Identificacao do sistema -->
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <h1 class="production-title">
+            Honey Production & Purchases
+        </h1>
+
+        <!-- Temporada selecionada -->
+        <div class="season-box">
+
+            <h2>
+                Season:
+                <span th:text="${selectedSeason.year}">
+                    2026
+                </span>
+            </h2>
+
+            <!-- Temporada ativa -->
+            <p th:if="${selectedSeason.id == activeSeason.id}">
+                Current Active Season
+            </p>
+
+            <!-- Temporadas anteriores -->
+            <p th:if="${selectedSeason.id != activeSeason.id
+                       and selectedSeason.year >= 2024}">
+                Previous Season - Historical Records
+            </p>
+
+            <!-- Temporadas antigas -->
+            <p th:if="${selectedSeason.year < 2024}">
+                Historical Season - Read Only
+            </p>
+
+        </div>
+
+        <!-- Navegacao e cadastro -->
+        <div class="production-actions">
+
+            <a class="button"
+               th:href="@{/}">
+                Back to Home
+            </a>
+
+            <!--
+                Permite cadastrar producao:
+                - Na temporada ativa.
+                - Nas temporadas historicas 2024 e 2025.
+            -->
+            <a class="button"
+               th:if="${selectedSeason.id == activeSeason.id
+                       or selectedSeason.year == 2024
+                       or selectedSeason.year == 2025}"
+               th:href="@{/production/new}">
+                New Production
+            </a>
+
+        </div>
+
+        <!-- Resumo da producao e das compras -->
+        <h2 class="section-title">
+            Honey Production & Purchases Summary
+        </h2>
+
+        <div class="table-container production-table-container">
+
+            <table class="production-table">
+
+                <thead>
+                    <tr>
+                        <th>Honey Type</th>
+                        <th>Produced (lb)</th>
+                        <th>Purchased (lb)</th>
+                        <th>Total Received (lb)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <!-- Light Honey -->
+                    <tr>
+
+                        <td>Light Honey</td>
+
+                        <td th:text="${honeySummary.lightProduced}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.lightPurchased}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.lightProduced.add(
+                                honeySummary.lightPurchased)}">
+                            0.00
+                        </td>
+
+                    </tr>
+
+                    <!-- Dark Honey -->
+                    <tr>
+
+                        <td>Dark Honey</td>
+
+                        <td th:text="${honeySummary.darkProduced}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.darkPurchased}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.darkProduced.add(
+                                honeySummary.darkPurchased)}">
+                            0.00
+                        </td>
+
+                    </tr>
+
+                    <!-- Total das quantidades classificadas -->
+                    <tr class="total-row">
+
+                        <td>TOTAL</td>
+
+                        <td th:text="${honeySummary.lightProduced.add(
+                                honeySummary.darkProduced)}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.lightPurchased.add(
+                                honeySummary.darkPurchased)}">
+                            0.00
+                        </td>
+
+                        <td th:text="${honeySummary.lightPurchased.add(
+                                honeySummary.darkPurchased
+                            ).add(
+                                honeySummary.lightProduced
+                            ).add(
+                                honeySummary.darkProduced
+                            )}">
+                            0.00
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Informacao sobre o estoque -->
+        <p class="info">
+            This summary shows honey produced and
+            purchases classified as Light or Dark Honey.
+
+            Current available honey quantities
+            are managed in Products.
+        </p>
+
+        <!-- Observacoes da temporada -->
+        <h2 class="section-title">
+            Production Notes
+        </h2>
+
+        <section class="production-notes">
+
+            <th:block th:each="production : ${productions}">
+
+                <p class="production-note"
+                   th:if="${production.notes != null
+                            and !#strings.isEmpty(
+                                #strings.trim(production.notes)
+                            )}"
+                   th:text="${production.notes}">
+                </p>
+
+            </th:block>
+
+            <p class="info"
+               th:if="${#lists.isEmpty(productions)}">
+                No production notes available
+                for this season.
+            </p>
+
+        </section>
+
+    </div>
+
+</main>
+
+</body>
+</html>

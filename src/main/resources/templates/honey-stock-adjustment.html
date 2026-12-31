@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Adjust Honey Stock - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+    -->
+
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * HONEY STOCK ADJUSTMENT
+         * =====================================================
+         *
+         * Pagina para ajustes manuais
+         * do estoque de mel.
+         *
+         * Light Honey e Dark Honey ficam
+         * armazenados em Products.
+         *
+         * Esta pagina nao registra
+         * Expenses, Sales ou Production.
+         */
+
+        /*
+         * =====================================================
+         * MAIN CONTAINER
+         * =====================================================
+         */
+
+        .adjustment-container {
+            max-width: 1200px;
+        }
+
+        /*
+         * =====================================================
+         * MAIN CARD
+         * =====================================================
+         */
+
+        .adjustment-card {
+            background: var(--white);
+
+            padding: 30px;
+
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            box-shadow: var(--shadow);
+        }
+
+        /*
+         * =====================================================
+         * PAGE TITLE
+         * =====================================================
+         */
+
+        .adjustment-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: var(--muted-text);
+            margin-bottom: 25px;
+        }
+
+        /*
+         * =====================================================
+         * INFORMATION NOTICE
+         * =====================================================
+         */
+
+        .adjustment-notice {
+            background: var(--honey-cream);
+
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 15px;
+            margin: 20px 0;
+
+            line-height: 1.7;
+        }
+
+        /*
+         * =====================================================
+         * FORM CARD
+         * =====================================================
+         */
+
+        .form-card {
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            padding: 24px;
+            margin: 25px 0;
+
+            box-shadow: var(--shadow);
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+            font-family: Georgia, serif;
+        }
+
+        /*
+         * =====================================================
+         * FORM GRID
+         * =====================================================
+         */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+
+            gap: 20px;
+        }
+
+        .form-grid > div {
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /*
+         * =====================================================
+         * CURRENT BALANCE
+         * =====================================================
+         */
+
+        .balance-box {
+            background: var(--honey-cream);
+
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+
+            padding: 15px;
+        }
+
+        .balance-label {
+            display: block;
+
+            color: var(--muted-text);
+            font-size: 13px;
+
+            margin-bottom: 5px;
+        }
+
+        .balance-value {
+            color: var(--honey-brown);
+
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        /*
+         * =====================================================
+         * FORM HELP TEXT
+         * =====================================================
+         */
+
+        .help-text {
+            color: var(--muted-text);
+
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        /*
+         * =====================================================
+         * FORM ACTIONS
+         * =====================================================
+         */
+
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /*
+         * =====================================================
+         * HISTORY SECTION
+         * =====================================================
+         */
+
+        .history-card {
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+
+            padding: 24px;
+            margin-top: 30px;
+
+            box-shadow: var(--shadow);
+        }
+
+        .history-card h2 {
+            margin-top: 0;
+            font-family: Georgia, serif;
+        }
+
+        /*
+         * =====================================================
+         * HISTORY TABLE
+         * =====================================================
+         */
+
+        .history-table-container {
+            width: 100%;
+            max-width: 100%;
+
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .history-table {
+            width: 100%;
+            min-width: 1050px;
+        }
+
+        .history-table th,
+        .history-table td {
+            padding: 12px;
+            font-size: 13px;
+
+            vertical-align: top;
+        }
+
+        .numeric {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .reason-column {
+            min-width: 220px;
+
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * ADJUSTMENT VALUES
+         * =====================================================
+         */
+
+        .positive-adjustment {
+            color: #26734d;
+            font-weight: bold;
+        }
+
+        .negative-adjustment {
+            color: #8b2020;
+            font-weight: bold;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 700px) {
+
+            .adjustment-card {
+                padding: 18px;
+            }
+
+            .form-card,
+            .history-card {
+                padding: 16px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .balance-value {
+                font-size: 21px;
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 9px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<main class="adjustment-container">
+
+    <div class="adjustment-card">
+
+        <!--
+            =================================================
+            SYSTEM TITLE
+            =================================================
+        -->
+
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!--
+            =================================================
+            PAGE TITLE
+            =================================================
+        -->
+
+        <h1 class="adjustment-title">
+            Adjust Honey Stock
+        </h1>
+
+        <p class="description">
+            Manually correct the available quantity
+            of Light Honey or Dark Honey.
+        </p>
+
+        <!--
+            =================================================
+            MESSAGES
+            =================================================
+        -->
+
+        <div class="success"
+             th:if="${successMessage}"
+             th:text="${successMessage}">
+        </div>
+
+        <div class="error"
+             th:if="${errorMessage}"
+             th:text="${errorMessage}">
+        </div>
+
+        <!--
+            =================================================
+            INFORMATION NOTICE
+            =================================================
+        -->
+
+        <div class="adjustment-notice">
+
+            <strong>
+                Important
+            </strong>
+
+            <br>
+
+            Positive adjustments increase the available
+            honey quantity.
+
+            <br>
+
+            Negative adjustments decrease the available
+            honey quantity.
+
+            <br>
+
+            Every adjustment is recorded in the history.
+
+            <br>
+
+            Manual adjustments do not create financial
+            transactions.
+
+        </div>
+
+        <!--
+            =================================================
+            ADJUSTMENT FORM
+            =================================================
+        -->
+
+        <section class="form-card">
+
+            <h2>
+                New Stock Adjustment
+            </h2>
+
+            <form method="post"
+                  th:action="@{/products/honey-adjustment}"
+                  id="adjustmentForm">
+
+                <!--
+                    CSRF TOKEN
+                -->
+
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <div class="form-grid">
+
+                    <!--
+                        =====================================
+                        HONEY TYPE
+                        =====================================
+                    -->
+
+                    <div class="form-group">
+
+                        <label for="productId">
+                            Honey Type
+                        </label>
+
+                        <select id="productId"
+                                name="productId"
+                                required>
+
+                            <option value="">
+                                Select Honey Type
+                            </option>
+
+                            <!--
+                                Mostra somente Light Honey
+                                e Dark Honey.
+                            -->
+
+                            <option th:each="product : ${products}"
+                                    th:if="${product.name == 'Light Honey'
+                                             or product.name == 'Dark Honey'}"
+                                    th:value="${product.id}"
+                                    th:text="${product.name}"
+                                    th:attr="data-balance=${product.availableQuantity}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        CURRENT BALANCE
+                        =====================================
+                    -->
+
+                    <div class="balance-box">
+
+                        <span class="balance-label">
+                            Current Available Balance
+                        </span>
+
+                        <strong class="balance-value"
+                                id="currentBalance">
+                            0.00 lb
+                        </strong>
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        ADJUSTMENT DATE
+                        =====================================
+                    -->
+
+                    <div class="form-group">
+
+                        <label for="adjustmentDate">
+                            Adjustment Date
+                        </label>
+
+                        <input type="date"
+                               id="adjustmentDate"
+                               name="adjustmentDate"
+                               th:value="${today}"
+                               required>
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        ADJUSTMENT QUANTITY
+                        =====================================
+                    -->
+
+                    <div class="form-group">
+
+                        <label for="adjustmentQuantity">
+                            Adjustment Quantity (lb)
+                        </label>
+
+                        <input type="number"
+                               id="adjustmentQuantity"
+                               name="adjustmentQuantity"
+                               step="0.01"
+                               required
+                               placeholder="Example: +5.00 or -3.00">
+
+                        <p class="help-text">
+                            Use a positive value to add honey
+                            or a negative value to remove honey.
+                        </p>
+
+                    </div>
+
+                    <!--
+                        =====================================
+                        REASON
+                        =====================================
+                    -->
+
+                    <div class="form-group full-width">
+
+                        <label for="reason">
+                            Reason for Adjustment
+                        </label>
+
+                        <textarea id="reason"
+                                  name="reason"
+                                  maxlength="500"
+                                  required
+                                  placeholder="Explain why this adjustment is necessary."></textarea>
+
+                    </div>
+
+                </div>
+
+                <!--
+                    =========================================
+                    FORM ACTIONS
+                    =========================================
+                -->
+
+                <div class="form-actions">
+
+                    <!-- BACK TO PRODUCTS -->
+
+                    <a class="button"
+                       th:href="@{/products}">
+                        Back to Products
+                    </a>
+
+                    <!-- SAVE ADJUSTMENT -->
+
+                    <button type="submit"
+                            class="button"
+                            id="saveButton">
+                        Save Adjustment
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!--
+            =================================================
+            ADJUSTMENT HISTORY
+            =================================================
+        -->
+
+        <section class="history-card">
+
+            <h2>
+                Honey Stock Adjustment History
+            </h2>
+
+            <p class="description">
+                Previous manual adjustments to honey inventory.
+            </p>
+
+            <!--
+                Mensagem quando nao existem ajustes.
+            -->
+
+            <p class="empty-message"
+               th:if="${#lists.isEmpty(adjustments)}">
+                No manual adjustments registered.
+            </p>
+
+            <!--
+                =============================================
+                HISTORY TABLE
+                =============================================
+            -->
+
+            <div class="table-container history-table-container"
+                 th:unless="${#lists.isEmpty(adjustments)}">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Previous Balance</th>
+                            <th>Adjustment</th>
+                            <th>New Balance</th>
+                            <th>Reason</th>
+                            <th>Recorded At</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        <!--
+                            Percorre os ajustes registrados.
+                        -->
+
+                        <tr th:each="adjustment : ${adjustments}">
+
+                            <!-- DATE -->
+
+                            <td th:text="${#temporals.format(
+                                    adjustment.adjustmentDate,
+                                    'MM/dd/yyyy'
+                                )}">
+                            </td>
+
+                            <!-- PRODUCT -->
+
+                            <!--
+    PRODUCT NAME
+
+    O nome vem do ProductController
+    por meio do mapa productNames.
+
+    Nao depende de IDs fixos.
+-->
+
+<td th:text="${productNames[adjustment.productId]
+        ?: 'Unknown Product'}">
+</td>
+
+                            <!-- PREVIOUS BALANCE -->
+
+                            <td class="numeric"
+                                th:text="${#numbers.formatDecimal(
+                                    adjustment.previousQuantity,
+                                    1, 2
+                                ) + ' lb'}">
+                            </td>
+
+                            <!-- ADJUSTMENT -->
+
+                            <td class="numeric"
+                                th:classappend="${adjustment.adjustmentQuantity.signum() > 0}
+                                    ? 'positive-adjustment'
+                                    : 'negative-adjustment'"
+
+                                th:text="${#numbers.formatDecimal(
+                                    adjustment.adjustmentQuantity,
+                                    1, 2
+                                ) + ' lb'}">
+                            </td>
+
+                            <!-- NEW BALANCE -->
+
+                            <td class="numeric"
+                                th:text="${#numbers.formatDecimal(
+                                    adjustment.newQuantity,
+                                    1, 2
+                                ) + ' lb'}">
+                            </td>
+
+                            <!-- REASON -->
+
+                            <td class="reason-column"
+                                th:text="${adjustment.reason}">
+                            </td>
+
+                            <!-- RECORDED AT -->
+
+                            <td th:text="${#temporals.format(
+                                    adjustment.createdAt,
+                                    'MM/dd/yyyy HH:mm'
+                                )}">
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+<!--
+    =====================================================
+    JAVASCRIPT
+    =====================================================
+-->
+
+<script>
+
+    /*
+     * =====================================================
+     * CURRENT BALANCE
+     * =====================================================
+     *
+     * Atualiza o saldo apresentado quando
+     * George seleciona Light ou Dark Honey.
+     *
+     * Nao altera o banco de dados.
+     */
+
+    const productSelect =
+        document.getElementById("productId");
+
+    const balanceDisplay =
+        document.getElementById("currentBalance");
+
+    const adjustmentForm =
+        document.getElementById("adjustmentForm");
+
+    const saveButton =
+        document.getElementById("saveButton");
+
+    /*
+     * Atualiza o saldo visual.
+     */
+
+    function updateBalance() {
+
+        const selectedOption =
+            productSelect.options[
+                productSelect.selectedIndex
+            ];
+
+        if (!selectedOption ||
+            !selectedOption.value) {
+
+            balanceDisplay.textContent =
+                "0.00 lb";
+
+            return;
+        }
+
+        const balance =
+            Number(
+                selectedOption.dataset.balance || 0
+            );
+
+        balanceDisplay.textContent =
+            balance.toFixed(2) + " lb";
+    }
+
+    /*
+     * Evento de selecao.
+     */
+
+    productSelect.addEventListener(
+        "change",
+        updateBalance
+    );
+
+    /*
+     * Evita envios duplicados.
+     */
+
+    adjustmentForm.addEventListener(
+        "submit",
+        function () {
+
+            saveButton.disabled = true;
+        }
+    );
+
+    /*
+     * Inicializacao.
+     */
+
+    updateBalance();
+
+</script>
+
+</body>
+</html>

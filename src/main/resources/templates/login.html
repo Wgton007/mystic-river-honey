@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+
+        Carrega as cores, botoes e formularios
+        compartilhados do sistema.
+    -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * LOGIN PAGE
+         * =====================================================
+         *
+         * Estilos exclusivos da tela Login.
+         *
+         * O funcionamento do Spring Security
+         * permanece inalterado.
+         */
+
+        /*
+         * Centraliza o cartao na tela.
+         */
+        body {
+            min-height: 100vh;
+            padding: 20px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: var(--background);
+        }
+
+        /*
+         * Cartao principal.
+         */
+        .login-container {
+            width: 100%;
+            max-width: 430px;
+
+            padding: 35px;
+
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--honey-gold);
+            border-radius: 16px;
+
+            box-shadow: var(--shadow-hover);
+
+            text-align: center;
+        }
+
+        /*
+         * Logotipo.
+         */
+        .login-logo {
+            width: 115px;
+            height: auto;
+            margin-bottom: 18px;
+        }
+
+        /*
+         * Nome do sistema.
+         */
+        .login-title {
+            font-family: Georgia, serif;
+            font-size: 27px;
+            color: var(--honey-brown);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: #b9822b;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+        }
+
+        /*
+         * Campos do formulario.
+         */
+        .login-form .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .login-form input {
+            width: 100%;
+            font-size: 15px;
+            padding: 12px;
+        }
+
+        /*
+         * Botao Login.
+         *
+         * Utiliza o estilo global .button.
+         */
+        .login-button {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            font-size: 16px;
+        }
+
+        /*
+         * Mensagens.
+         */
+        .login-message {
+            text-align: left;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /*
+         * Rodape discreto.
+         */
+        .login-footer {
+            margin-top: 28px;
+            color: var(--muted-text);
+            font-size: 12px;
+        }
+
+        /*
+         * Layout para celulares.
+         */
+        @media (max-width: 480px) {
+
+            .login-container {
+                padding: 25px;
+            }
+
+            .login-title {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    LOGIN CONTAINER
+    =====================================================
+-->
+
+<div class="login-container">
+
+    <!--
+        =====================================================
+        LOGOTIPO
+        =====================================================
+    -->
+
+    <img class="login-logo"
+         th:src="@{/Logo.png}"
+         alt="Mystic River Honey Logo">
+
+    <!--
+        =====================================================
+        SYSTEM TITLE
+        =====================================================
+    -->
+
+    <h1 class="login-title">
+        Mystic River Honey
+    </h1>
+
+    <p class="login-subtitle">
+        MANAGEMENT SYSTEM
+    </p>
+
+    <!--
+        =====================================================
+        LOGIN ERROR
+        =====================================================
+    -->
+
+    <div class="error login-message"
+         th:if="${param.error}">
+
+        Invalid username or password.
+
+    </div>
+
+    <!--
+        =====================================================
+        LOGOUT SUCCESS
+        =====================================================
+    -->
+
+    <div class="success login-message"
+         th:if="${param.logout}">
+
+        You have been logged out successfully.
+
+    </div>
+
+    <!--
+        =====================================================
+        LOGIN FORM
+        =====================================================
+
+        O Spring Security processa POST /login.
+
+        O formulario envia:
+        - username
+        - password
+        - CSRF token
+    -->
+
+    <form class="login-form"
+          th:action="@{/login}"
+          method="post">
+
+        <!-- USERNAME -->
+
+        <div class="form-group">
+
+            <label for="username">
+                Username
+            </label>
+
+            <input type="text"
+                   id="username"
+                   name="username"
+                   placeholder="Enter username"
+                   autocomplete="username"
+                   required
+                   autofocus>
+
+        </div>
+
+        <!-- PASSWORD -->
+
+        <div class="form-group">
+
+            <label for="password">
+                Password
+            </label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter password"
+                   autocomplete="current-password"
+                   required>
+
+        </div>
+
+        <!--
+            =================================================
+            CSRF TOKEN
+            =================================================
+
+            Protege o envio do formulario.
+        -->
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <!--
+            =================================================
+            LOGIN BUTTON
+            =================================================
+        -->
+
+        <button type="submit"
+                class="button login-button">
+
+            Login
+
+        </button>
+
+    </form>
+
+    <!--
+        =====================================================
+        FOOTER
+        =====================================================
+    -->
+
+    <p class="login-footer">
+        Mystic River Honey | Internal Management System
+    </p>
+
+</div>
+
+</body>
+</html>

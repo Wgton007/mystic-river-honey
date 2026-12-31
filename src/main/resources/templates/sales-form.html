@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sale Form - Mystic River Honey</title>
+
+    <!-- CSS global do sistema -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <!--
+        Token de seguranca utilizado
+        nas requisicoes JSON.
+    -->
+    <meta name="_csrf"
+          th:if="${_csrf != null}"
+          th:content="${_csrf.token}">
+
+    <meta name="_csrf_header"
+          th:if="${_csrf != null}"
+          th:content="${_csrf.headerName}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * SALES FORM
+         * =====================================================
+         *
+         * 2026:
+         * Vendas operacionais com estoque.
+         *
+         * 2024 e 2025:
+         * Vendas historicas sem movimentar estoque.
+         *
+         * O formulario utiliza os mesmos estilos
+         * visuais aprovados por George.
+         */
+
+        .sales-container {
+            max-width: 1100px;
+        }
+
+        .sales-card {
+            background: var(--white);
+            padding: 30px;
+            border: 1px solid var(--border);
+            border-top: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .sales-title {
+            font-family: Georgia, serif;
+            font-weight: normal;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: var(--muted-text);
+            margin-bottom: 25px;
+        }
+
+        .form-section {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            background: var(--honey-cream);
+            color: var(--honey-brown);
+            padding: 12px;
+            border-radius: 6px;
+            margin: 0 0 20px;
+            font-size: 17px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .form-grid > div {
+            min-width: 0;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .customer-area {
+            position: relative;
+            width: 100%;
+        }
+
+        #customerSearch {
+            width: 100%;
+        }
+
+        #customer {
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        #customer[hidden] {
+            display: none;
+        }
+
+        /*
+         * O preco agora pode ser alterado.
+         *
+         * Mantemos o fundo normal para
+         * indicar que o campo e editavel.
+         */
+        #unitPrice {
+            background: var(--white);
+        }
+
+        .add-item-area {
+            margin-top: 20px;
+        }
+
+        .sales-table-container {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .sales-table {
+            min-width: 750px;
+        }
+
+        .sales-table th,
+        .sales-table td {
+            padding: 12px;
+            vertical-align: middle;
+        }
+
+        .numeric {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /*
+         * Quantidade editavel em correcoes
+         * de vendas historicas.
+         */
+        .historical-quantity {
+            width: 85px;
+            min-width: 75px;
+            text-align: center;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--honey-brown);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .remove-item:hover {
+            color: #b5891b;
+            text-decoration: underline;
+        }
+
+        /*
+         * Aviso para temporadas historicas.
+         */
+        .historical-notice {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 25px;
+            line-height: 1.7;
+        }
+
+        /*
+         * Resumo financeiro.
+         */
+        .sale-total {
+            background: var(--honey-cream);
+            border-left: 4px solid var(--honey-gold);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin: 25px 0;
+        }
+
+        .total-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 8px 0;
+        }
+
+        .total-final {
+            border-top: 1px solid var(--border);
+            margin-top: 12px;
+            padding-top: 15px;
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--honey-brown);
+        }
+
+        .sales-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        #saveMessage {
+            margin-top: 18px;
+            font-weight: 600;
+            color: var(--honey-brown);
+        }
+
+        @media (max-width: 700px) {
+
+            .sales-card {
+                padding: 18px;
+            }
+
+            .form-section {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .total-final {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="sales-container">
+
+    <div class="sales-card">
+
+        <!-- TITULO DO SISTEMA -->
+        <p class="brand">
+            MYSTIC RIVER HONEY
+        </p>
+
+        <!-- TITULO DA PAGINA -->
+        <h1 class="sales-title"
+            th:text="${editMode} ? 'Edit Sale' : 'New Sale'">
+            New Sale
+        </h1>
+
+        <!-- DESCRICAO -->
+        <p class="description"
+           th:if="${editMode and !historicalCorrection}">
+            Update the existing sale.
+        </p>
+
+        <p class="description"
+           th:if="${!editMode}">
+            Register a new honey sale.
+        </p>
+
+        <!--
+            AVISO PARA TEMPORADAS HISTORICAS.
+
+            historicalSeason:
+            identifica 2024 e 2025.
+
+            historicalCorrection:
+            identifica edicao historica.
+        -->
+        <div class="historical-notice"
+             th:if="${historicalSeason}">
+
+            <strong>
+                Historical Season -
+                <span th:text="${selectedSeason.year}">
+                    2025
+                </span>
+            </strong>
+
+            <br>
+
+            Sales entered for this season
+            will not change current inventory.
+
+            <br>
+
+            Unit prices are recorded individually
+            for each sale.
+
+            <br>
+
+            <span th:if="${historicalCorrection}">
+                Existing items retain their original
+                products, jar types and unit prices.
+            </span>
+
+        </div>
+
+        <form id="saleForm">
+
+            <!-- ======================================
+                 SALE INFORMATION
+                 ====================================== -->
+
+            <section class="form-section">
+
+                <h2 class="section-title">
+                    Sale Information
+                </h2>
+
+                <div class="form-grid">
+
+                    <!-- DATA DA VENDA -->
+                    <div class="form-group">
+
+                        <label for="saleDate">
+                            Sale Date *
+                        </label>
+
+                        <input type="date"
+                               id="saleDate"
+                               required>
+
+                    </div>
+
+                    <!-- CLIENTE -->
+                    <div class="form-group">
+
+                        <label for="customerSearch">
+                            Customer *
+                        </label>
+
+                        <div class="customer-area">
+
+                            <input type="text"
+                                   id="customerSearch"
+                                   placeholder="Type customer name..."
+                                   autocomplete="off">
+
+                            <!--
+                                O Controller envia somente
+                                clientes ativos.
+                            -->
+                            <select id="customer"
+                                    name="customerId"
+                                    size="5"
+                                    required
+                                    hidden>
+
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.id}"
+                                        th:text="${#strings.trim(
+                                            (customer.first_name ?: '') +
+                                            ' ' +
+                                            (customer.last_name ?: '')
+                                        )}">
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ======================================
+                 ADD SALE ITEM
+                 ====================================== -->
+
+            <section class="form-section"
+                     th:unless="${historicalCorrection}">
+
+                <h2 class="section-title">
+                    Add Sale Item
+                </h2>
+
+                <div class="form-grid">
+
+                    <!-- TIPO DE MEL -->
+                    <div class="form-group">
+
+                        <label for="product">
+                            Honey Type
+                        </label>
+
+                        <select id="product">
+
+                            <option value="1" selected>
+                                Light Honey
+                            </option>
+
+                            <option value="2">
+                                Dark Honey
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- TIPO DE JARRA -->
+                    <div class="form-group">
+
+                        <label for="jarType">
+                            Jar Type
+                        </label>
+
+                        <select id="jarType">
+
+                            <option value="">
+                                Select Jar Type
+                            </option>
+
+                            <option th:each="jar : ${jarTypes}"
+                                    th:value="${jar.id}"
+                                    th:text="${jar.name + ' (' + jar.sizeOz + ' oz)'}">
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!--
+                        QUANTIDADE.
+
+                        Comeca vazia para facilitar
+                        o uso do mouse por George.
+                    -->
+                    <div class="form-group">
+
+                        <label for="quantity">
+                            Quantity
+                        </label>
+
+                        <input type="number"
+                               id="quantity"
+                               min="1"
+                               step="1"
+                               placeholder="Enter quantity">
+
+                    </div>
+
+                    <!--
+                        PRECO UNITARIO.
+
+                        Preenchido automaticamente
+                        com o preco cadastrado.
+
+                        George pode alterar o valor
+                        para registrar precos antigos.
+                    -->
+                    <div class="form-group">
+
+                        <label for="unitPrice">
+                            Unit Price ($)
+                        </label>
+
+                        <input type="number"
+                               id="unitPrice"
+                               min="0"
+                               step="0.01"
+                               placeholder="0.00">
+
+                    </div>
+
+                </div>
+
+                <!-- PRECOS CADASTRADOS -->
+                <select id="priceData" hidden>
+
+                    <option th:each="price : ${productPrices}"
+                            th:if="${price.price != null}"
+                            th:value="${price.jarType.id}"
+                            th:attr="data-product-id=${price.product.id}"
+                            th:text="${price.price}">
+                    </option>
+
+                </select>
+
+                <div class="add-item-area">
+
+                    <button type="button"
+                            id="addItem"
+                            class="button">
+                        + Add Item
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- ======================================
+                 ITEMS IN SALE
+                 ====================================== -->
+
+            <section class="form-section">
+
+                <h2 class="section-title">
+                    Items in Sale
+                </h2>
+
+                <div class="table-container sales-table-container">
+
+                    <table class="sales-table">
+
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Jar</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+
+                                <th th:unless="${historicalCorrection}">
+                                    Action
+                                </th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="itemsTable">
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <p class="description"
+                   th:if="${historicalCorrection}">
+
+                    Only quantities of existing items
+                    can be corrected.
+
+                </p>
+
+            </section>
+
+            <!-- ======================================
+                 DISCOUNTS
+                 ====================================== -->
+
+            <section class="form-section">
+
+                <h2 class="section-title">
+                    Discounts
+                </h2>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label for="returnedJars">
+                            Returned Jars
+                        </label>
+
+                        <input type="number"
+                               id="returnedJars"
+                               min="0"
+                               step="1">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="discountPerJar">
+                            Discount per Jar ($)
+                        </label>
+
+                        <input type="number"
+                               id="discountPerJar"
+                               min="0"
+                               step="0.01"
+                               value="2.00">
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="specialDiscount">
+                            Special Discount ($)
+                        </label>
+
+                        <input type="number"
+                               id="specialDiscount"
+                               min="0"
+                               step="0.01">
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ======================================
+                 NOTES
+                 ====================================== -->
+
+            <section class="form-section">
+
+                <h2 class="section-title">
+                    Notes
+                </h2>
+
+                <div class="form-group">
+
+                    <textarea id="notes"
+                              rows="4"
+                              placeholder="Add sale observations"></textarea>
+
+                </div>
+
+            </section>
+
+            <!-- ======================================
+                 TOTALS
+                 ====================================== -->
+
+            <div class="sale-total">
+
+                <div class="total-line">
+
+                    <span>Subtotal</span>
+
+                    <strong>
+                        $<span id="subtotal">0.00</span>
+                    </strong>
+
+                </div>
+
+                <div class="total-line">
+
+                    <span>Jars Discount</span>
+
+                    <strong>
+                        $<span id="jarsDiscount">0.00</span>
+                    </strong>
+
+                </div>
+
+                <div class="total-line">
+
+                    <span>Special Discount</span>
+
+                    <strong>
+                        $<span id="specialDiscountTotal">0.00</span>
+                    </strong>
+
+                </div>
+
+                <div class="total-line total-final">
+
+                    <span>Total Sale</span>
+
+                    <span>
+                        $<span id="totalSale">0.00</span>
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- ======================================
+                 ACTIONS
+                 ====================================== -->
+
+            <div class="sales-actions">
+
+                <a th:href="${editMode}
+                        ? @{/sales/{id}(id=${sale.id})}
+                        : @{/sales}"
+                   id="backButton"
+                   class="button">
+                    Back
+                </a>
+
+                <button type="button"
+                        id="saveSale"
+                        class="button">
+
+                    <span th:text="${editMode}
+                            ? 'Save Changes'
+                            : 'Save Sale'">
+                        Save Sale
+                    </span>
+
+                </button>
+
+                <button type="button"
+                        id="cancelSale"
+                        class="button">
+                    Cancel
+                </button>
+
+            </div>
+
+            <p id="saveMessage"
+               role="status"
+               aria-live="polite">
+            </p>
+
+        </form>
+
+        <!-- ======================================
+             EDIT DATA
+             ====================================== -->
+
+        <div id="editData"
+             th:if="${editMode}"
+             th:attr="data-sale-id=${sale.id},
+                      data-customer-id=${sale.customerId},
+                      data-sale-date=${#temporals.format(sale.date, 'yyyy-MM-dd')},
+                      data-returned-jars=${sale.returnedJars},
+                      data-jars-credit=${sale.jarsCredit},
+                      data-special-credit=${sale.specialCredit},
+                      data-historical=${historicalCorrection}"
+             hidden>
+
+            <!-- ITENS EXISTENTES -->
+            <div class="existing-item"
+                 th:each="item : ${saleItems}"
+                 th:attr="data-item-id=${item.id},
+                          data-product-id=${item.productId},
+                          data-jar-id=${item.jarTypeId},
+                          data-quantity=${item.quantity},
+                          data-price=${item.unitPrice}">
+            </div>
+
+            <!-- OBSERVACOES ORIGINAIS -->
+            <textarea id="originalNotes"
+                      th:text="${sale.notes}"
+                      hidden></textarea>
+
+        </div>
+
+        <!-- NOMES DOS PRODUTOS -->
+        <select id="productNames" hidden>
+
+            <option th:each="product : ${products}"
+                    th:value="${product.id}"
+                    th:text="${product.name}">
+            </option>
+
+        </select>
+
+        <!-- NOMES DAS JARRAS -->
+        <select id="jarNames" hidden>
+
+            <option th:each="jar : ${jarTypes}"
+                    th:value="${jar.id}"
+                    th:text="${jar.name}">
+            </option>
+
+        </select>
+
+    </div>
+
+</main>
+
+<script>
+(function () {
+
+    /*
+     * =====================================================
+     * MODOS DE OPERACAO
+     * =====================================================
+     */
+
+    const editData =
+        document.getElementById("editData");
+
+    const editMode =
+        editData !== null;
+
+    const historicalCorrection =
+        editMode &&
+        editData.dataset.historical === "true";
+
+    const saleId = editMode
+        ? Number(editData.dataset.saleId)
+        : null;
+
+    /*
+     * Temporadas historicas:
+     * 2024 e 2025.
+     *
+     * O Controller informa esse valor
+     * atraves de historicalSeason.
+     */
+    const historicalSeason =
+        document.querySelector(".historical-notice") !== null;
+
+    /*
+     * =====================================================
+     * ESTADO
+     * =====================================================
+     */
+
+    let items = [];
+
+    let saving = false;
+    let hasChanges = false;
+    let selectedCustomerId = null;
+
+    /*
+     * =====================================================
+     * ELEMENTOS
+     * =====================================================
+     */
+
+    const saleForm =
+        document.getElementById("saleForm");
+
+    const saveButton =
+        document.getElementById("saveSale");
+
+    const saveMessage =
+        document.getElementById("saveMessage");
+
+    const customerSearch =
+        document.getElementById("customerSearch");
+
+    const customerSelect =
+        document.getElementById("customer");
+
+    const addItemButton =
+        document.getElementById("addItem");
+
+    const jarSelect =
+        document.getElementById("jarType");
+
+    const productSelect =
+        document.getElementById("product");
+
+    /*
+     * =====================================================
+     * DATA INICIAL
+     * =====================================================
+     */
+
+    const today = new Date();
+
+    const localDate = new Date(
+        today.getTime() -
+        today.getTimezoneOffset() * 60000
+    );
+
+    document.getElementById("saleDate").value =
+        localDate.toISOString().slice(0, 10);
+
+    /*
+     * =====================================================
+     * CLIENTES
+     * =====================================================
+     */
+
+    const allCustomers =
+        Array.from(customerSelect.options)
+            .map(option => ({
+                id: Number(option.value),
+                name: option.textContent.trim()
+            }));
+
+    customerSelect.selectedIndex = -1;
+
+    function filterCustomers() {
+
+        const searchText =
+            customerSearch.value.trim().toLowerCase();
+
+        customerSelect.innerHTML = "";
+
+        const filtered = allCustomers.filter(customer =>
+            customer.name.toLowerCase().startsWith(searchText)
+        );
+
+        filtered.forEach(customer => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = customer.id;
+            option.textContent = customer.name;
+
+            customerSelect.appendChild(option);
+        });
+
+        customerSelect.selectedIndex = -1;
+
+        customerSelect.hidden =
+            filtered.length === 0;
+    }
+
+    customerSearch.addEventListener("input", () => {
+
+        selectedCustomerId = null;
+        filterCustomers();
+        hasChanges = true;
+    });
+
+    customerSearch.addEventListener(
+        "focus",
+        filterCustomers
+    );
+
+    customerSelect.addEventListener("change", () => {
+
+        const option =
+            customerSelect.options[
+                customerSelect.selectedIndex
+            ];
+
+        if (!option) {
+            return;
+        }
+
+        selectedCustomerId =
+            Number(option.value);
+
+        customerSearch.value =
+            option.textContent.trim();
+
+        customerSelect.hidden = true;
+
+        hasChanges = true;
+    });
+
+    /*
+     * =====================================================
+     * VALORES NUMERICOS
+     * =====================================================
+     */
+
+    function numberValue(id) {
+
+        const value =
+            document.getElementById(id).value;
+
+        if (value.trim() === "") {
+            return 0;
+        }
+
+        return Number(value);
+    }
+
+    /*
+     * =====================================================
+     * NOMES
+     * =====================================================
+     */
+
+    function productName(productId) {
+
+        const options =
+            document.querySelectorAll(
+                "#productNames option"
+            );
+
+        for (const option of options) {
+
+            if (Number(option.value) === productId) {
+                return option.textContent.trim();
+            }
+        }
+
+        const operationalOption =
+            document.querySelector(
+                '#product option[value="' + productId + '"]'
+            );
+
+        return operationalOption
+            ? operationalOption.textContent.trim()
+            : "Unknown Product";
+    }
+
+    function jarName(jarId) {
+
+        const options =
+            document.querySelectorAll(
+                "#jarNames option"
+            );
+
+        for (const option of options) {
+
+            if (Number(option.value) === jarId) {
+                return option.textContent.trim();
+            }
+        }
+
+        const operationalOption =
+            document.querySelector(
+                '#jarType option[value="' + jarId + '"]'
+            );
+
+        return operationalOption
+            ? operationalOption.textContent.trim()
+            : "Unknown Jar";
+    }
+
+    /*
+     * =====================================================
+     * PRECO AUTOMATICO
+     * =====================================================
+     *
+     * O preco cadastrado e sugerido.
+     *
+     * George pode alterar o valor
+     * antes de adicionar o item.
+     */
+
+    function updateUnitPrice() {
+
+        const unitPrice =
+            document.getElementById("unitPrice");
+
+        if (!jarSelect ||
+            !productSelect ||
+            !unitPrice) {
+            return;
+        }
+
+        unitPrice.value = "";
+
+        const jarId = jarSelect.value;
+        const productId = productSelect.value;
+
+        if (!jarId) {
+            return;
+        }
+
+        const prices =
+            document.querySelectorAll(
+                "#priceData option"
+            );
+
+        for (const price of prices) {
+
+            if (price.value === jarId &&
+                price.dataset.productId === productId) {
+
+                const value =
+                    Number(price.textContent.trim());
+
+                if (Number.isFinite(value)) {
+                    unitPrice.value = value.toFixed(2);
+                }
+
+                return;
+            }
+        }
+    }
+
+    if (jarSelect) {
+        jarSelect.addEventListener(
+            "change",
+            updateUnitPrice
+        );
+    }
+
+    if (productSelect) {
+        productSelect.addEventListener(
+            "change",
+            updateUnitPrice
+        );
+    }
+
+    /*
+     * =====================================================
+     * CARREGAR VENDA EXISTENTE
+     * =====================================================
+     */
+
+    function carregarVendaExistente() {
+
+        if (!editMode) {
+            return;
+        }
+
+        selectedCustomerId =
+            Number(editData.dataset.customerId);
+
+        const customer = allCustomers.find(c =>
+            c.id === selectedCustomerId
+        );
+
+        if (customer) {
+            customerSearch.value = customer.name;
+        }
+
+        document.getElementById("saleDate").value =
+            editData.dataset.saleDate;
+
+        document.getElementById("returnedJars").value =
+            editData.dataset.returnedJars || "";
+
+        const returned =
+            Number(editData.dataset.returnedJars || 0);
+
+        const credit =
+            Number(editData.dataset.jarsCredit || 0);
+
+        if (returned > 0) {
+
+            document.getElementById(
+                "discountPerJar"
+            ).value = (credit / returned).toFixed(2);
+        }
+
+        document.getElementById(
+            "specialDiscount"
+        ).value = editData.dataset.specialCredit || "";
+
+        document.getElementById("notes").value =
+            document.getElementById(
+                "originalNotes"
+            ).value;
+
+        /*
+         * Preserva os precos e IDs
+         * dos itens existentes.
+         */
+        document.querySelectorAll(".existing-item")
+            .forEach(element => {
+
+                const itemId =
+                    Number(element.dataset.itemId);
+
+                const productId =
+                    Number(element.dataset.productId);
+
+                const jarId =
+                    Number(element.dataset.jarId);
+
+                const quantity =
+                    Number(element.dataset.quantity);
+
+                const price =
+                    Number(element.dataset.price);
+
+                items.push({
+                    itemId: itemId,
+                    productId: productId,
+                    product: productName(productId),
+                    jarId: jarId,
+                    jar: jarName(jarId),
+                    quantity: quantity,
+                    price: price,
+                    total: quantity * price
+                });
+            });
+
+        renderItems();
+
+        hasChanges = false;
+    }
+
+    /*
+     * =====================================================
+     * TOTALS
+     * =====================================================
+     */
+
+    function updateTotals() {
+
+        const subtotal = items.reduce(
+            (sum, item) => sum + item.total,
+            0
+        );
+
+        const returned =
+            numberValue("returnedJars");
+
+        const discount =
+            numberValue("discountPerJar");
+
+        const special =
+            numberValue("specialDiscount");
+
+        const jarsDiscount =
+            returned * discount;
+
+        const total =
+            subtotal - jarsDiscount - special;
+
+        document.getElementById("subtotal").textContent =
+            subtotal.toFixed(2);
+
+        document.getElementById(
+            "jarsDiscount"
+        ).textContent =
+            jarsDiscount.toFixed(2);
+
+        document.getElementById(
+            "specialDiscountTotal"
+        ).textContent =
+            special.toFixed(2);
+
+        document.getElementById(
+            "totalSale"
+        ).textContent =
+            Math.max(0, total).toFixed(2);
+    }
+
+    /*
+     * =====================================================
+     * RENDER ITEMS
+     * =====================================================
+     */
+
+    function renderItems() {
+
+        const table =
+            document.getElementById("itemsTable");
+
+        table.innerHTML = "";
+
+        items.forEach((item, index) => {
+
+            const row =
+                document.createElement("tr");
+
+            const productCell =
+                document.createElement("td");
+
+            productCell.textContent = item.product;
+            row.appendChild(productCell);
+
+            const jarCell =
+                document.createElement("td");
+
+            jarCell.textContent = item.jar;
+            row.appendChild(jarCell);
+
+            const quantityCell =
+                document.createElement("td");
+
+            /*
+             * Quantidade editavel em
+             * correcoes historicas.
+             */
+            if (historicalCorrection) {
+
+                const input =
+                    document.createElement("input");
+
+                input.type = "number";
+                input.min = "1";
+                input.step = "1";
+                input.className =
+                    "historical-quantity";
+
+                input.value = item.quantity;
+
+                input.addEventListener("input", () => {
+
+                    const quantity =
+                        Number(input.value);
+
+                    if (Number.isInteger(quantity) &&
+                        quantity > 0) {
+
+                        item.quantity = quantity;
+                        item.total =
+                            quantity * item.price;
+
+                        hasChanges = true;
+
+                        totalCell.textContent =
+                            item.total.toFixed(2);
+
+                        updateTotals();
+                    }
+                });
+
+                quantityCell.appendChild(input);
+
+            } else {
+
+                quantityCell.textContent =
+                    item.quantity;
+            }
+
+            row.appendChild(quantityCell);
+
+            const priceCell =
+                document.createElement("td");
+
+            priceCell.textContent =
+                item.price.toFixed(2);
+
+            row.appendChild(priceCell);
+
+            const totalCell =
+                document.createElement("td");
+
+            totalCell.textContent =
+                item.total.toFixed(2);
+
+            row.appendChild(totalCell);
+
+            /*
+             * Remove disponivel somente
+             * fora da correcao historica.
+             */
+            if (!historicalCorrection) {
+
+                const actionCell =
+                    document.createElement("td");
+
+                const removeButton =
+                    document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.className = "remove-item";
+
+                removeButton.addEventListener("click", () => {
+
+                    items.splice(index, 1);
+
+                    hasChanges = true;
+
+                    renderItems();
+                });
+
+                actionCell.appendChild(removeButton);
+                row.appendChild(actionCell);
+            }
+
+            table.appendChild(row);
+        });
+
+        updateTotals();
+    }
+
+    /*
+     * =====================================================
+     * REQUEST HEADERS
+     * =====================================================
+     */
+
+    function requestHeaders() {
+
+        const headers = {
+            "Content-Type": "application/json"
+        };
+
+        const csrfToken =
+            document.querySelector(
+                'meta[name="_csrf"]'
+            );
+
+        const csrfHeader =
+            document.querySelector(
+                'meta[name="_csrf_header"]'
+            );
+
+        if (csrfToken && csrfHeader) {
+
+            headers[csrfHeader.content] =
+                csrfToken.content;
+        }
+
+        return headers;
+    }
+
+    /*
+     * =====================================================
+     * ADD ITEM
+     * =====================================================
+     */
+
+    if (addItemButton) {
+
+        addItemButton.addEventListener(
+            "click",
+            async function () {
+
+                if (saving || historicalCorrection) {
+                    return;
+                }
+
+                const productId =
+                    Number(productSelect.value);
+
+                const jarId =
+                    Number(jarSelect.value);
+
+                const quantity =
+                    numberValue("quantity");
+
+                const price =
+                    numberValue("unitPrice");
+
+                if (!jarSelect.value ||
+                    !Number.isInteger(quantity) ||
+                    quantity <= 0 ||
+                    !Number.isFinite(price) ||
+                    price < 0 ||
+                    document.getElementById(
+                        "unitPrice"
+                    ).value === "") {
+
+                    alert(
+                        "Please enter a valid item."
+                    );
+
+                    return;
+                }
+
+                const newItem = {
+                    itemId: null,
+                    productId: productId,
+                    product: productName(productId),
+                    jarId: jarId,
+                    jar: jarName(jarId),
+                    quantity: quantity,
+                    price: price,
+                    total: quantity * price
+                };
+
+                /*
+                 * Verifica estoque somente
+                 * para vendas de 2026.
+                 */
+                if (!editMode && !historicalSeason) {
+
+                    const itemsToCheck =
+                        [...items, newItem];
+
+                    const request = {
+
+                        returnedJars:
+                            numberValue("returnedJars"),
+
+                        items: itemsToCheck.map(item => ({
+                            productId: item.productId,
+                            jarTypeId: item.jarId,
+                            quantity: item.quantity
+                        }))
+                    };
+
+                    this.disabled = true;
+
+                    try {
+
+                        const response = await fetch(
+                            "/sales/check-stock",
+                            {
+                                method: "POST",
+                                headers: requestHeaders(),
+                                body: JSON.stringify(
+                                    request
+                                )
+                            }
+                        );
+
+                        const result =
+                            await response.json();
+
+                        if (!response.ok ||
+                            !result.success) {
+
+                            alert(
+                                result.message ||
+                                "Insufficient inventory."
+                            );
+
+                            return;
+                        }
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert(
+                            "Unable to verify inventory."
+                        );
+
+                        return;
+
+                    } finally {
+
+                        this.disabled = false;
+                    }
+                }
+
+                items.push(newItem);
+
+                hasChanges = true;
+
+                renderItems();
+
+                jarSelect.value = "";
+
+                /*
+                 * Quantidade volta a ficar vazia.
+                 */
+                document.getElementById(
+                    "quantity"
+                ).value = "";
+
+                document.getElementById(
+                    "unitPrice"
+                ).value = "";
+            }
+        );
+    }
+
+    /*
+     * =====================================================
+     * DISCOUNT EVENTS
+     * =====================================================
+     */
+
+    [
+        "returnedJars",
+        "discountPerJar",
+        "specialDiscount"
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener(
+                "input",
+                updateTotals
+            );
+    });
+
+    /*
+     * =====================================================
+     * PREPARAR DADOS DA VENDA
+     * =====================================================
+     *
+     * Agora envia unitPrice ao servidor.
+     */
+
+    function prepararDadosVenda() {
+
+        return {
+
+            customerId:
+                selectedCustomerId,
+
+            saleDate:
+                document.getElementById(
+                    "saleDate"
+                ).value,
+
+            returnedJars:
+                numberValue("returnedJars"),
+
+            discountPerJar:
+                numberValue("discountPerJar"),
+
+            specialDiscount:
+                numberValue("specialDiscount"),
+
+            notes:
+                document.getElementById(
+                    "notes"
+                ).value,
+
+            items: items.map(item => ({
+
+                itemId: item.itemId,
+                productId: item.productId,
+                jarTypeId: item.jarId,
+                quantity: item.quantity,
+
+                /*
+                 * Preco individual da venda.
+                 */
+                unitPrice: item.price
+            }))
+        };
+    }
+
+    /*
+     * =====================================================
+     * VALIDAR DESCONTOS
+     * =====================================================
+     */
+
+    function validarDescontos() {
+
+        const subtotal = items.reduce(
+            (sum, item) => sum + item.total,
+            0
+        );
+
+        const returned =
+            numberValue("returnedJars");
+
+        const discount =
+            numberValue("discountPerJar");
+
+        const special =
+            numberValue("specialDiscount");
+
+        const totalDiscount =
+            returned * discount + special;
+
+        return Number.isInteger(returned) &&
+               returned >= 0 &&
+               Number.isFinite(discount) &&
+               discount >= 0 &&
+               Number.isFinite(special) &&
+               special >= 0 &&
+               Number.isFinite(totalDiscount) &&
+               totalDiscount <= subtotal;
+    }
+
+    /*
+     * =====================================================
+     * VALIDAR ITENS HISTORICOS
+     * =====================================================
+     */
+
+    function validarItensHistoricos() {
+
+        if (!historicalCorrection) {
+            return true;
+        }
+
+        const inputs =
+            document.querySelectorAll(
+                ".historical-quantity"
+            );
+
+        if (inputs.length !== items.length) {
+            return false;
+        }
+
+        return Array.from(inputs).every(input => {
+
+            const quantity =
+                Number(input.value);
+
+            return input.value.trim() !== "" &&
+                   Number.isInteger(quantity) &&
+                   quantity > 0;
+        });
+    }
+
+    /*
+     * =====================================================
+     * SAVE SALE
+     * =====================================================
+     */
+
+    saveButton.addEventListener(
+        "click",
+        async () => {
+
+            if (saving) {
+                return;
+            }
+
+            saveMessage.textContent = "";
+
+            if (!selectedCustomerId) {
+
+                saveMessage.textContent =
+                    "Please select a customer.";
+
+                return;
+            }
+
+            if (!document.getElementById(
+                "saleDate"
+            ).value) {
+
+                saveMessage.textContent =
+                    "Please enter a sale date.";
+
+                return;
+            }
+
+            if (items.length === 0) {
+
+                saveMessage.textContent =
+                    "Please add at least one item.";
+
+                return;
+            }
+
+            if (!validarItensHistoricos()) {
+
+                saveMessage.textContent =
+                    "Please enter valid quantities "
+                    + "for all historical items.";
+
+                return;
+            }
+
+            if (!validarDescontos()) {
+
+                saveMessage.textContent =
+                    "Please check the discounts.";
+
+                return;
+            }
+
+            saving = true;
+
+            saveButton.disabled = true;
+
+            if (addItemButton) {
+                addItemButton.disabled = true;
+            }
+
+            document.getElementById(
+                "cancelSale"
+            ).disabled = true;
+
+            saveMessage.textContent = editMode
+                ? "Saving changes..."
+                : "Saving sale...";
+
+            const url = editMode
+                ? "/sales/" + saleId + "/edit"
+                : "/sales/save";
+
+            try {
+
+                const response = await fetch(
+                    url,
+                    {
+                        method: "POST",
+                        headers: requestHeaders(),
+                        body: JSON.stringify(
+                            prepararDadosVenda()
+                        )
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                if (!response.ok ||
+                    !result.success) {
+
+                    saveMessage.textContent =
+                        result.message ||
+                        "Unable to save.";
+
+                    saving = false;
+
+                    saveButton.disabled = false;
+
+                    if (addItemButton) {
+                        addItemButton.disabled = false;
+                    }
+
+                    document.getElementById(
+                        "cancelSale"
+                    ).disabled = false;
+
+                    return;
+                }
+
+                hasChanges = false;
+
+                window.location.href =
+                    "/sales/" + result.saleId;
+
+            } catch (error) {
+
+                console.error(error);
+
+                saveMessage.textContent =
+                    "Unable to confirm the operation. "
+                    + "Check Sales List before retrying.";
+
+                /*
+                 * Evita duplicacao caso a resposta
+                 * do servidor nao tenha chegado.
+                 */
+            }
+        }
+    );
+
+    /*
+     * =====================================================
+     * CANCEL
+     * =====================================================
+     */
+
+    document.getElementById("cancelSale")
+        .addEventListener("click", () => {
+
+            if (saving) {
+                return;
+            }
+
+            if (!confirm(
+                "Cancel? Unsaved changes will be lost."
+            )) {
+                return;
+            }
+
+            hasChanges = false;
+
+            window.location.href = editMode
+                ? "/sales/" + saleId
+                : "/sales";
+        });
+
+    /*
+     * =====================================================
+     * BACK
+     * =====================================================
+     */
+
+    document.getElementById("backButton")
+        .addEventListener("click", event => {
+
+            if (saving) {
+
+                event.preventDefault();
+                return;
+            }
+
+            if (hasChanges &&
+                !confirm(
+                    "Leave this page? "
+                    + "Unsaved changes will be lost."
+                )) {
+
+                event.preventDefault();
+                return;
+            }
+
+            hasChanges = false;
+        });
+
+    /*
+     * =====================================================
+     * TRACK CHANGES
+     * =====================================================
+     */
+
+    saleForm.addEventListener("input", () => {
+        hasChanges = true;
+    });
+
+    saleForm.addEventListener("change", () => {
+        hasChanges = true;
+    });
+
+    saleForm.addEventListener("submit", event => {
+        event.preventDefault();
+    });
+
+    /*
+     * =====================================================
+     * INITIALIZATION
+     * =====================================================
+     */
+
+    if (editMode) {
+        carregarVendaExistente();
+    }
+
+    updateUnitPrice();
+    updateTotals();
+
+})();
+</script>
+
+</body>
+</html>

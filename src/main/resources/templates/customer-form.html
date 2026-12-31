@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Form - Mystic River Honey</title>
+
+    <!--
+        =====================================================
+        CSS GLOBAL
+        =====================================================
+
+        Carrega os estilos compartilhados do sistema.
+    -->
+    <link rel="stylesheet"
+          th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * CUSTOMER FORM
+         * =====================================================
+         *
+         * Aqui ficam somente os estilos especificos
+         * desta pagina.
+         */
+
+        .customer-form-container {
+            max-width: 850px;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .form-header {
+            background: var(--honey-cream);
+            border-left: 5px solid var(--honey-gold);
+            padding: 18px;
+            border-radius: var(--radius);
+            margin-bottom: 25px;
+        }
+
+        .form-header h1 {
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            margin: 0;
+            color: var(--muted-text);
+        }
+
+        /*
+         * Organiza os campos em duas colunas.
+         */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        /*
+         * Campos que ocupam toda a largura.
+         */
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        /*
+         * Destaque ao selecionar um campo.
+         */
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--honey-gold);
+            box-shadow: 0 0 0 3px rgba(229, 165, 0, 0.15);
+        }
+
+        /*
+         * Botoes do formulario.
+         */
+        .form-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        /*
+         * Adaptacao para celulares.
+         */
+        @media (max-width: 600px) {
+
+            .form-card {
+                padding: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!--
+    =====================================================
+    MAIN CONTAINER
+    =====================================================
+-->
+
+<div class="container customer-form-container">
+
+    <h2>Mystic River Honey</h2>
+
+    <div class="form-card">
+
+        <!--
+            =================================================
+            FORM HEADER
+            =================================================
+        -->
+
+        <div class="form-header">
+
+            <h1 th:text="${isEdit}
+                    ? 'Edit Customer'
+                    : 'New Customer'">
+                Customer
+            </h1>
+
+            <p>
+                Customer Information
+            </p>
+
+        </div>
+
+        <!--
+            =================================================
+            CUSTOMER FORM
+            =================================================
+
+            O mesmo formulario e utilizado para:
+
+            - Cadastrar novos clientes.
+            - Editar clientes existentes.
+
+            O Controller identifica a operacao
+            pelo ID do cliente.
+        -->
+
+        <form th:action="@{/customers/save}"
+              th:object="${customer}"
+              method="post">
+
+            <!--
+                CUSTOMER ID
+
+                Campo oculto utilizado na edicao.
+            -->
+            <input type="hidden"
+                   th:field="*{id}">
+
+            <!--
+                CSRF TOKEN
+
+                Protege o envio do formulario.
+            -->
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <!-- FIRST NAME -->
+
+                <div class="form-group">
+
+                    <label for="first_name">
+                        First Name *
+                    </label>
+
+                    <input type="text"
+                           id="first_name"
+                           th:field="*{first_name}"
+                           required
+                           maxlength="100">
+
+                </div>
+
+                <!-- LAST NAME -->
+
+                <div class="form-group">
+
+                    <label for="last_name">
+                        Last Name
+                    </label>
+
+                    <input type="text"
+                           id="last_name"
+                           th:field="*{last_name}"
+                           maxlength="100">
+
+                </div>
+
+                <!-- PHONE -->
+
+                <div class="form-group">
+
+                    <label for="phone">
+                        Phone
+                    </label>
+
+                    <input type="tel"
+                           id="phone"
+                           th:field="*{phone}"
+                           maxlength="30"
+                           placeholder="(781) 555-1234"
+                           autocomplete="tel">
+
+                </div>
+
+                <!-- EMAIL -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input type="email"
+                           id="email"
+                           th:field="*{email}"
+                           maxlength="100"
+                           autocomplete="email">
+
+                </div>
+
+                <!-- ADDRESS -->
+
+                <div class="form-group full-width">
+
+                    <label for="address">
+                        Address
+                    </label>
+
+                    <input type="text"
+                           id="address"
+                           th:field="*{address}"
+                           maxlength="255"
+                           autocomplete="street-address">
+
+                </div>
+
+                <!-- CITY -->
+
+                <div class="form-group">
+
+                    <label for="city">
+                        City
+                    </label>
+
+                    <input type="text"
+                           id="city"
+                           th:field="*{city}"
+                           maxlength="100"
+                           autocomplete="address-level2">
+
+                </div>
+
+                <!-- STATE -->
+
+                <div class="form-group">
+
+                    <label for="state">
+                        State
+                    </label>
+
+                    <input type="text"
+                           id="state"
+                           th:field="*{state}"
+                           maxlength="50"
+                           autocomplete="address-level1">
+
+                </div>
+
+                <!-- ZIP CODE -->
+
+                <div class="form-group">
+
+                    <label for="zip_code">
+                        ZIP Code
+                    </label>
+
+                    <input type="text"
+                           id="zip_code"
+                           th:field="*{zip_code}"
+                           maxlength="10"
+                           autocomplete="postal-code">
+
+                </div>
+
+                <!-- NOTES -->
+
+                <div class="form-group full-width">
+
+                    <label for="notes">
+                        Notes
+                    </label>
+
+                    <textarea id="notes"
+                              th:field="*{notes}"></textarea>
+
+                </div>
+
+            </div>
+
+            <!--
+                =================================================
+                FORM ACTIONS
+                =================================================
+            -->
+
+            <div class="form-actions">
+
+                <!-- SAVE -->
+
+                <button type="submit"
+                        class="button">
+                    Save Customer
+                </button>
+
+                <!--
+                    CANCEL
+
+                    Durante edicao:
+                    retorna para Customer Information.
+
+                    Durante cadastro:
+                    retorna para Customers List.
+                -->
+
+                <a class="button"
+                   th:href="${isEdit}
+                        ? @{/customers/{id}(id=${customer.id})}
+                        : @{/customers}">
+                    Cancel
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!--
+    =====================================================
+    PHONE FORMATTING
+    =====================================================
+
+    Formata automaticamente numeros americanos.
+
+    Exemplo:
+    7815551234 -> (781) 555-1234
+
+    Nao altera o banco diretamente.
+    O valor formatado e enviado pelo formulario.
+-->
+
+<script>
+    const phoneInput = document.getElementById("phone");
+
+    phoneInput.addEventListener("input", function () {
+
+        // Mantem somente numeros.
+        let digits = this.value.replace(/\D/g, "");
+
+        // Limita a 10 digitos.
+        digits = digits.substring(0, 10);
+
+        // Formata conforme a quantidade digitada.
+        if (digits.length > 6) {
+
+            this.value =
+                "(" + digits.substring(0, 3) + ") " +
+                digits.substring(3, 6) + "-" +
+                digits.substring(6);
+
+        } else if (digits.length > 3) {
+
+            this.value =
+                "(" + digits.substring(0, 3) + ") " +
+                digits.substring(3);
+
+        } else if (digits.length > 0) {
+
+            this.value =
+                "(" + digits;
+
+        } else {
+
+            this.value = "";
+        }
+    });
+</script>
+
+</body>
+</html>

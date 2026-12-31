@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Mystic River Honey - Management System</title>
+
+    <!-- CSS global do sistema -->
+    <link rel="stylesheet" th:href="@{/style.css}">
+
+    <style>
+        /*
+         * =====================================================
+         * MYSTIC RIVER HONEY
+         * HOME DASHBOARD
+         * =====================================================
+         *
+         * Mantem o visual original aprovado.
+         *
+         * Os graficos mostram somente
+         * os dados mensais da temporada ativa.
+         */
+
+        body {
+            padding: 0;
+        }
+
+        .top-border {
+            height: 6px;
+            background: var(--honey-gold);
+        }
+
+        /*
+         * =====================================================
+         * HEADER
+         * =====================================================
+         */
+
+        .dashboard-header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header-content {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 22px 30px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .dashboard-logo {
+            width: 85px;
+            height: 85px;
+            object-fit: contain;
+        }
+
+        .brand-text h1 {
+            margin: 0;
+            font-family: Georgia, serif;
+            font-size: 30px;
+            color: var(--honey-brown);
+        }
+
+        .brand-text p {
+            margin: 4px 0 0;
+            color: var(--muted-text);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .season-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 10px 15px;
+
+            background: #f3f0e8;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4caf50;
+        }
+
+        /*
+         * =====================================================
+         * LOGOUT
+         * =====================================================
+         */
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-button {
+            background: var(--white);
+            color: var(--honey-brown);
+
+            border: 1px solid var(--border);
+            border-radius: 8px;
+
+            padding: 10px 18px;
+
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .logout-button:hover {
+            background: var(--honey-brown);
+            color: var(--white);
+        }
+
+        /*
+         * =====================================================
+         * MAIN LAYOUT
+         * =====================================================
+         */
+
+        .dashboard-main {
+            max-width: 1450px;
+            margin: 0 auto;
+            padding: 30px;
+
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+
+            gap: 30px;
+            align-items: start;
+        }
+
+        .dashboard-panel {
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 16px;
+
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-title {
+            font-family: Georgia, serif;
+            font-size: 26px;
+            margin: 0;
+            color: var(--honey-brown);
+        }
+
+        .panel-subtitle {
+            color: var(--muted-text);
+            margin: 5px 0 25px;
+            font-size: 14px;
+        }
+
+        /*
+         * =====================================================
+         * MENU
+         * =====================================================
+         */
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .menu-card {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+
+            min-height: 95px;
+            padding: 18px;
+
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            color: #2f2924;
+            text-decoration: none;
+
+            font-size: 17px;
+            font-weight: 600;
+
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--honey-gold);
+        }
+
+        .menu-icon {
+            width: 52px;
+            height: 52px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border: 1px solid #e5c999;
+            border-radius: 10px;
+
+            background: #fffaf0;
+            color: #b9822b;
+
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        /*
+         * =====================================================
+         * SUMMARY
+         * =====================================================
+         */
+
+        .summary-title {
+            font-family: Georgia, serif;
+            font-size: 20px;
+            margin: 0 0 22px;
+        }
+
+        .summary-item {
+            background: var(--white);
+
+            border: 1px solid var(--border);
+            border-radius: 12px;
+
+            padding: 16px;
+            margin-bottom: 14px;
+
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .summary-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 12px;
+            min-height: 62px;
+        }
+
+        .summary-text {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .summary-label {
+            display: block;
+            color: var(--muted-text);
+            font-size: 14px;
+        }
+
+        .summary-value {
+            display: block;
+            margin-top: 6px;
+
+            font-size: 24px;
+            font-weight: bold;
+
+            color: var(--honey-brown);
+            overflow-wrap: anywhere;
+        }
+
+        /*
+         * =====================================================
+         * MINI CHARTS
+         * =====================================================
+         */
+
+        .mini-chart {
+            width: 125px;
+            height: 65px;
+            flex-shrink: 0;
+        }
+
+        .mini-chart canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .chart-unavailable {
+            width: 125px;
+            min-height: 65px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            color: var(--muted-text);
+            font-size: 11px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        /*
+         * =====================================================
+         * SEASON INFORMATION
+         * =====================================================
+         */
+
+        .season-information {
+            margin-top: 20px;
+            padding: 15px;
+
+            background: #f7f3ea;
+            border-radius: 10px;
+        }
+
+        .season-information a {
+            color: var(--honey-brown);
+            font-weight: bold;
+        }
+
+        /*
+         * =====================================================
+         * FOOTER
+         * =====================================================
+         */
+
+        .dashboard-footer {
+            border-top: 1px solid var(--border);
+            background: var(--white);
+
+            padding: 18px 30px;
+
+            text-align: center;
+            color: var(--muted-text);
+            font-size: 13px;
+        }
+
+        /*
+         * =====================================================
+         * RESPONSIVE
+         * =====================================================
+         */
+
+        @media (max-width: 1000px) {
+
+            .dashboard-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 650px) {
+
+            .header-content {
+                padding: 18px;
+            }
+
+            .brand-group {
+                flex-direction: column;
+                text-align: center;
+                width: 100%;
+            }
+
+            .brand-text h1 {
+                font-size: 25px;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .dashboard-main {
+                padding: 15px;
+            }
+
+            .dashboard-panel {
+                padding: 18px;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-card {
+                min-height: 75px;
+            }
+
+            .summary-value {
+                font-size: 21px;
+            }
+
+            .mini-chart,
+            .chart-unavailable {
+                width: 100px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- TOP BORDER -->
+<div class="top-border"></div>
+
+<!--
+    =====================================================
+    HEADER
+    =====================================================
+-->
+
+<header class="dashboard-header">
+
+    <div class="header-content">
+
+        <!-- LOGO + SYSTEM NAME -->
+
+        <div class="brand-group">
+
+            <img class="dashboard-logo"
+                 th:src="@{/Logo.png}"
+                 alt="Mystic River Honey Logo">
+
+            <div class="brand-text">
+
+                <h1>Mystic River Honey</h1>
+
+                <p>Management System</p>
+
+            </div>
+
+        </div>
+
+        <!-- HEADER ACTIONS -->
+
+        <div class="header-actions">
+
+            <!-- ACTIVE SEASON -->
+
+            <div class="season-badge"
+                 th:if="${activeSeason != null}">
+
+                <span class="status-dot"></span>
+
+                Active Season:
+
+                <span th:text="${activeSeason.year}">
+                    2026
+                </span>
+
+            </div>
+
+            <!-- LOGOUT -->
+
+            <form class="logout-form"
+                  th:action="@{/logout}"
+                  method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <button type="submit"
+                        class="logout-button">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</header>
+
+<!--
+    =====================================================
+    MAIN DASHBOARD
+    =====================================================
+-->
+
+<main class="dashboard-main">
+
+    <!-- MAIN MENU -->
+
+    <section class="dashboard-panel">
+
+        <h2 class="panel-title">
+            Main Menu
+        </h2>
+
+        <p class="panel-subtitle">
+            Quick Actions
+        </p>
+
+        <nav class="menu-grid"
+             aria-label="Main navigation">
+
+            <!-- CUSTOMERS -->
+
+            <a class="menu-card"
+               th:href="@{/customers}">
+
+                <span class="menu-icon">♙</span>
+                Customers
+
+            </a>
+
+            <!-- SALES -->
+
+            <a class="menu-card"
+               th:href="@{/sales}">
+
+                <span class="menu-icon">🛒</span>
+                Sales
+
+            </a>
+
+            <!-- PRODUCTS -->
+
+            <a class="menu-card"
+               th:href="@{/products}">
+
+                <span class="menu-icon">▣</span>
+                Products
+
+            </a>
+
+            <!-- EXPENSES -->
+
+            <a class="menu-card"
+               th:href="@{/expenses}">
+
+                <span class="menu-icon">$</span>
+                Expenses
+
+            </a>
+
+            <!-- PRODUCTION -->
+
+            <a class="menu-card"
+               th:href="@{/production}">
+
+                <span class="menu-icon">⬡</span>
+                Production
+
+            </a>
+
+            <!-- LABOR -->
+
+            <a class="menu-card"
+               th:href="@{/labor}">
+
+                <span class="menu-icon">◷</span>
+                Labor | Work Hours
+
+            </a>
+
+            <!-- INVENTORY -->
+
+            <a class="menu-card"
+               th:href="@{/inventory}">
+
+                <span class="menu-icon">◇</span>
+                Inventory
+
+            </a>
+
+            <!-- SEASONS -->
+
+            <a class="menu-card"
+               th:href="@{/seasons}">
+
+                <span class="menu-icon">▦</span>
+                Seasons
+
+            </a>
+
+        </nav>
+
+    </section>
+
+    <!--
+        =====================================================
+        CURRENT SEASON SUMMARY
+        =====================================================
+    -->
+
+    <aside class="dashboard-panel">
+
+        <h2 class="summary-title">
+
+            🐝 Current Season at a Glance:
+
+            <span th:text="${activeSeason != null
+                    ? activeSeason.year
+                    : ''}">
+            </span>
+
+        </h2>
+
+        <!-- AVAILABLE HONEY -->
+
+        <div class="summary-item">
+
+            <div class="summary-content">
+
+                <div class="summary-text">
+
+                    <span class="summary-label">
+                        Available Honey
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${availableHoney != null
+                              ? #numbers.formatDecimal(
+                                  availableHoney, 1, 2
+                                ) + ' lb'
+                              : 'N/A'}">
+                        N/A
+                    </span>
+
+                </div>
+
+                <!--
+                    O saldo atual nao possui
+                    serie historica mensal confiavel.
+                -->
+
+                <div class="chart-unavailable"
+     aria-label="Current honey balance">
+</div>
+
+            </div>
+
+        </div>
+
+        <!-- HONEY SOLD -->
+
+        <div class="summary-item">
+
+            <div class="summary-content">
+
+                <div class="summary-text">
+
+                    <span class="summary-label">
+                        Honey Sold
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${honeySold != null
+                              ? #numbers.formatDecimal(
+                                  honeySold, 1, 2
+                                ) + ' lb'
+                              : 'N/A'}">
+                        N/A
+                    </span>
+
+                </div>
+
+                <!-- BARRAS MENSAIS -->
+
+                <div class="mini-chart"
+                     id="honeySoldChartBox">
+
+                    <canvas id="honeySoldChart"
+                            width="125"
+                            height="65"
+                            aria-label="Monthly honey sold">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SEASON REVENUE -->
+
+        <div class="summary-item">
+
+            <div class="summary-content">
+
+                <div class="summary-text">
+
+                    <span class="summary-label">
+                        Season Revenue
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${seasonRevenue != null
+                              ? '$' + #numbers.formatDecimal(
+                                  seasonRevenue, 1, 2
+                                )
+                              : 'N/A'}">
+                        N/A
+                    </span>
+
+                </div>
+
+                <!-- RECEITA MENSAL -->
+
+                <div class="mini-chart"
+                     id="revenueChartBox">
+
+                    <canvas id="revenueChart"
+                            width="125"
+                            height="65"
+                            aria-label="Monthly revenue">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- CURRENT PROFIT -->
+
+        <div class="summary-item">
+
+            <div class="summary-content">
+
+                <div class="summary-text">
+
+                    <span class="summary-label">
+                        Current Profit
+                    </span>
+
+                    <span class="summary-value"
+                          th:text="${currentProfit != null
+                              ? '$' + #numbers.formatDecimal(
+                                  currentProfit, 1, 2
+                                )
+                              : 'N/A'}">
+                        N/A
+                    </span>
+
+                </div>
+
+                <!-- LUCRO ACUMULADO -->
+
+                <div class="mini-chart"
+                     id="profitChartBox">
+
+                    <canvas id="profitChart"
+                            width="125"
+                            height="65"
+                            aria-label="Monthly accumulated profit">
+                    </canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- SEASON INFORMATION -->
+
+        <div class="season-information"
+             th:if="${selectedSeason != null}">
+
+            <strong>
+
+                Viewing Season:
+
+                <span th:text="${selectedSeason.year}">
+                    2026
+                </span>
+
+            </strong>
+
+            <!--
+                2024 e 2025 podem receber
+                registros manuais.
+            -->
+
+            <p th:if="${activeSeason != null
+                      and selectedSeason.id != activeSeason.id
+                      and selectedSeason.year >= 2024}">
+
+                Previous Season - Manual Records Editable
+
+            </p>
+
+            <!-- HISTORICAL -->
+
+            <p th:if="${selectedSeason.year < 2024}">
+
+                Historical Season - Read Only
+
+            </p>
+
+            <p th:if="${activeSeason != null
+                      and selectedSeason.id != activeSeason.id}">
+
+                <a th:href="@{/seasons}">
+                    Return to Seasons
+                </a>
+
+            </p>
+
+        </div>
+
+    </aside>
+
+</main>
+
+<!-- FOOTER -->
+
+<footer class="dashboard-footer">
+
+    Mystic River Honey | Internal Management System
+
+</footer>
+
+<!--
+    =====================================================
+    CHART DATA
+    =====================================================
+
+    Os dados sao enviados pelo HomeController.
+
+    Cada objeto representa um mes da temporada ativa.
+
+    Exemplo de campos:
+
+    month
+    honeySold
+    revenue
+    profit
+
+    Nao utilizamos valores simulados.
+-->
+
+<script th:inline="javascript">
+
+(function () {
+
+    "use strict";
+
+    /*
+     * =====================================================
+     * DADOS MENSAIS REAIS
+     * =====================================================
+     */
+
+    const chartData = /*[[${chartData}]]*/ [];
+
+    /*
+     * =====================================================
+     * CORES
+     * =====================================================
+     */
+
+    const chartGold = "#dfa43d";
+
+    const chartLightGold =
+        "rgba(223, 164, 61, 0.18)";
+
+    /*
+     * =====================================================
+     * VALIDAR NUMEROS
+     * =====================================================
+     */
+
+    function validNumber(value) {
+
+        if (value === null ||
+            value === undefined ||
+            value === "") {
+
+            return null;
+        }
+
+        const number = Number(value);
+
+        return Number.isFinite(number)
+            ? number
+            : null;
+    }
+
+    /*
+     * =====================================================
+     * MENSAGEM SEM DADOS
+     * =====================================================
+     */
+
+    function showNoData(canvasId) {
+
+        const canvas =
+            document.getElementById(canvasId);
+
+        if (!canvas) {
+            return;
+        }
+
+        const box = canvas.parentElement;
+
+        box.className = "chart-unavailable";
+
+        box.textContent = "No chart data";
+    }
+
+    /*
+     * =====================================================
+     * GRAFICO DE BARRAS
+     * =====================================================
+     *
+     * Honey Sold:
+     *
+     * Cada barra representa um mes.
+     */
+
+    function drawBarChart(canvasId, values) {
+
+        const validValues =
+            values.filter(value => value !== null);
+
+        if (validValues.length === 0) {
+
+            showNoData(canvasId);
+            return;
+        }
+
+        const canvas =
+            document.getElementById(canvasId);
+
+        const ctx = canvas.getContext("2d");
+
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const maxValue =
+            Math.max(...validValues, 0);
+
+        const chartHeight = height - 12;
+
+        const gap = 3;
+
+        /*
+         * Agora temos 12 meses.
+         *
+         * As barras sao distribuidas
+         * igualmente pelo espaco.
+         */
+        const barWidth =
+            Math.max(
+                3,
+                (width - gap * (values.length + 1))
+                / values.length
+            );
+
+        values.forEach((value, index) => {
+
+            if (value === null) {
+                return;
+            }
+
+            const barHeight =
+                maxValue === 0
+                    ? 0
+                    : (value / maxValue) * chartHeight;
+
+            const x =
+                gap + index * (barWidth + gap);
+
+            const y =
+                height - 5 - barHeight;
+
+            ctx.fillStyle =
+                index % 2 === 0
+                    ? chartGold
+                    : "#e8bd76";
+
+            ctx.fillRect(
+                x,
+                y,
+                barWidth,
+                barHeight
+            );
+        });
+    }
+
+    /*
+     * =====================================================
+     * GRAFICO DE LINHA
+     * =====================================================
+     *
+     * Revenue e Profit.
+     *
+     * Valores negativos sao permitidos.
+     */
+
+    function drawLineChart(canvasId, values) {
+
+        const validValues =
+            values.filter(value => value !== null);
+
+        if (validValues.length < 2) {
+
+            showNoData(canvasId);
+            return;
+        }
+
+        const canvas =
+            document.getElementById(canvasId);
+
+        const ctx = canvas.getContext("2d");
+
+        const width = canvas.width;
+        const height = canvas.height;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const minValue =
+            Math.min(...validValues);
+
+        const maxValue =
+            Math.max(...validValues);
+
+        const range =
+            maxValue - minValue;
+
+        const padding = 8;
+
+        const usableWidth =
+            width - padding * 2;
+
+        const usableHeight =
+            height - padding * 2;
+
+        /*
+         * Posicao horizontal de cada mes.
+         */
+        function getX(index) {
+
+            return padding +
+                index * usableWidth /
+                Math.max(values.length - 1, 1);
+        }
+
+        /*
+         * Posicao vertical do valor.
+         */
+        function getY(value) {
+
+            if (range === 0) {
+                return height / 2;
+            }
+
+            return height - padding -
+                ((value - minValue) / range)
+                * usableHeight;
+        }
+
+        /*
+         * Desenha linha e preenchimento.
+         */
+        function drawSegment(points) {
+
+            if (points.length < 2) {
+                return;
+            }
+
+            const gradient =
+                ctx.createLinearGradient(
+                    0, 0, 0, height
+                );
+
+            gradient.addColorStop(
+                0,
+                chartLightGold
+            );
+
+            gradient.addColorStop(
+                1,
+                "rgba(223, 164, 61, 0)"
+            );
+
+            /*
+             * Preenchimento.
+             */
+            ctx.beginPath();
+
+            ctx.moveTo(
+                points[0].x,
+                height - padding
+            );
+
+            points.forEach(point => {
+
+                ctx.lineTo(
+                    point.x,
+                    point.y
+                );
+            });
+
+            ctx.lineTo(
+                points[points.length - 1].x,
+                height - padding
+            );
+
+            ctx.closePath();
+
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            /*
+             * Linha principal.
+             */
+            ctx.beginPath();
+
+            ctx.strokeStyle = chartGold;
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = "round";
+            ctx.lineCap = "round";
+
+            points.forEach((point, index) => {
+
+                if (index === 0) {
+
+                    ctx.moveTo(
+                        point.x,
+                        point.y
+                    );
+
+                } else {
+
+                    ctx.lineTo(
+                        point.x,
+                        point.y
+                    );
+                }
+            });
+
+            ctx.stroke();
+        }
+
+        /*
+         * Agrupa pontos consecutivos.
+         */
+        let segment = [];
+
+        values.forEach((value, index) => {
+
+            if (value === null) {
+
+                drawSegment(segment);
+                segment = [];
+                return;
+            }
+
+            segment.push({
+                x: getX(index),
+                y: getY(value)
+            });
+        });
+
+        drawSegment(segment);
+    }
+
+    /*
+     * =====================================================
+     * INICIALIZAR GRAFICOS
+     * =====================================================
+     */
+
+    if (Array.isArray(chartData)) {
+
+        /*
+         * Ordena os meses.
+         */
+        const orderedData = chartData.slice().sort(
+            (a, b) => Number(a.month) - Number(b.month)
+        );
+
+        /*
+         * Honey Sold por mes.
+         */
+        const honeySoldValues =
+            orderedData.map(item =>
+                validNumber(item.honeySold)
+            );
+
+        /*
+         * Revenue por mes.
+         */
+        const revenueValues =
+            orderedData.map(item =>
+                validNumber(item.revenue)
+            );
+
+        /*
+         * Profit acumulado por mes.
+         */
+        const profitValues =
+            orderedData.map(item =>
+                validNumber(item.profit)
+            );
+
+        drawBarChart(
+            "honeySoldChart",
+            honeySoldValues
+        );
+
+        drawLineChart(
+            "revenueChart",
+            revenueValues
+        );
+
+        drawLineChart(
+            "profitChart",
+            profitValues
+        );
+
+    } else {
+
+        showNoData("honeySoldChart");
+        showNoData("revenueChart");
+        showNoData("profitChart");
+    }
+
+})();
+</script>
+
+</body>
+</html>
